@@ -41,31 +41,45 @@ export const DEMO_USERS = [
   },
 ]
 
+// Each product's group and cover, for the landing page. The book covers are Open Library's, by cover
+// id (its lookups by ISBN are rate-limited; several of these are Amazon's own 2007 images that it
+// archived); the album cover is the Cover Art Archive's (MusicBrainz) for Abbey Road. `npm run covers`
+// saves them in public/covers/, so the page shows them without internet.
 export const DEMO_PRODUCTS = [
   {
     asin: '0590353403',
     title: "Series: Harry Potter and the Sorcerer's Stone",
     note: 'Look for the other Harry Potter books and the films.',
+    group: 'Book',
+    cover: 'https://covers.openlibrary.org/b/id/14348601-M.jpg',
   },
   {
     asin: '0201924889',
     title: 'Niche book: Effective C++',
     note: 'Its also-bought list: Design Patterns, The C++ Programming Language, More Effective C++, ' +
       'Exceptional C++.',
+    group: 'Book',
+    cover: 'https://covers.openlibrary.org/b/id/136618-M.jpg',
   },
   {
     asin: '1556227043',
     title: "Long tail: Developer's Workshop to COM and ATL 3.0",
     note: 'Only 5 reviewers: the hardest case.',
+    group: 'Book',
+    cover: 'https://covers.openlibrary.org/b/id/776925-M.jpg',
   },
   {
     asin: 'B000002UB2',
     title: 'Easy album: Abbey Road',
     note: 'Other Beatles albums should top every list.',
+    group: 'Music',
+    cover: 'https://coverartarchive.org/release-group/9162580e-5df4-32de-80cc-f45a8d8a9b1d/front-250',
   },
   {
     asin: '158788772X',
     title: 'Book with a film: The Godfather',
     note: "Puzo's other novels, or the films?",
+    group: 'Book',
+    cover: 'https://covers.openlibrary.org/b/id/8276430-M.jpg',
   },
 ]

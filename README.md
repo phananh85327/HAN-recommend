@@ -33,7 +33,7 @@ one address. If the API runs on another port, copy `.env.example` to `.env.local
 
 | Page | What it shows |
 |---|---|
-| Start (`/`) | Six customers and five products chosen so the lists are easy to judge |
+| Start (`/`) | The landing page: what the app does and serves, a way in for a customer ID or a product search, five featured products with their covers, and six customers, all chosen so the lists are easy to judge |
 | Customers (`/users`) | Look up a customer ID or user index, or draw a random sample by number of reviewed products |
 | Customer (`/users/<customer id>`) | What the customer reviewed, then each model's list side by side |
 | Products (`/products`) | Search by title or ASIN (every word must appear) |
@@ -57,6 +57,13 @@ On the customer and product pages:
   rank need the API of HAN-improve commit `49d41e7` or later, and the categories a later one with
   the category files; with an older API they are left out.
 
+The covers on the landing page come from [Open Library](https://openlibrary.org) (the books, by
+cover id; a book's ASIN in this data is usually its ISBN-10) and the
+[Cover Art Archive](https://coverartarchive.org) (the album). Amazon's own pages cannot be used: its
+terms forbid scraping, and its Product Advertising API needs an Associates account. The page needs
+internet for them unless `npm run covers` has saved them; without either, each product shows a tile
+in its group's colour.
+
 The settings are part of the address, so a view can be bookmarked or shared, e.g.
 `/users/A3FF936V6MPPDI?size=4&k=20`.
 
@@ -74,6 +81,8 @@ random columns are different draws, each model's median by its own validation BP
 | `npm test` | Unit tests (Vitest and Testing Library, against a mocked API) |
 | `npm run build` | A static site in `dist/` |
 | `npm run preview` | Serves `dist/` on http://localhost:4173, with the same forwarding to the API |
+| `npm run shots` | Saves the three screenshots of the report (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
+| `npm run covers` | Saves the landing page's covers in `public/covers/`, so it shows them without internet |
 
 To serve `dist/` from anywhere else, build it with the API's address in `VITE_API_BASE` (in
 `.env.local`); the API accepts calls from any origin.
@@ -84,7 +93,7 @@ To serve `dist/` from anywhere else, build it with the API's address in `VITE_AP
 src/
   api.js            the API client: one function per endpoint, error messages
   models.js         grouping and labels for the served models
-  config.js         the demo customers and products, list lengths
+  config.js         the demo customers and products (with their covers), list lengths
   selection.js      the model choice and list length, kept in the address
   served.jsx        health and the model list, loaded once for every page
   hooks.js          useAsync: load data when its inputs change

@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
-import HomePage from './pages/HomePage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import ModelsPage from './pages/ModelsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
@@ -14,7 +14,7 @@ export default function App() {
     <ServedProvider>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<LandingPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="users/:id" element={<UserPage />} />
           <Route path="products" element={<ProductsPage />} />
