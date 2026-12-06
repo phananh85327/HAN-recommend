@@ -1,11 +1,11 @@
-// scripts/shots.mjs -- takes the screenshots of the report's Section 4.5 from the running app, set up
-// as the text describes them, plus the landing page:
-//   app_user.png     Hình 4.4: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1,
+// scripts/shots.mjs -- takes the four screenshots of the report's Section 4.5 from the running app,
+// set up as the text describes them:
+//   app_home.png     Hình 4.4: the landing page ("Trang chủ")
+//   app_user.png     Hình 4.5: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1,
 //                    on M6 and on the random set, plus GAT, 5 products each, with the list
 //                    "Các sản phẩm đã nhận xét" opened
-//   app_product.png  Hình 4.5: Effective C++ (ASIN 0201924889) with the same four models, 5 products
-//   app_models.png   Hình 4.6: the Models page ("Mô hình")
-//   app_home.png     the landing page ("Trang chủ"), for the slides or a new figure
+//   app_product.png  Hình 4.6: Effective C++ (ASIN 0201924889) with the same four models, 5 products
+//   app_models.png   Hình 4.7: the Models page ("Mô hình")
 //
 // First start the API (recommend_api.bat in HAN-improve, port 8000) and the app (npm run dev), and
 // check that http://localhost:5173 says "13 mô hình đang phục vụ". For the landing page's covers
@@ -32,15 +32,15 @@ if (!process.argv[2]) {
 }
 const OUT = resolve(process.argv[2])
 
-// The four models of Hình 4.4 and 4.5 (the API's names for the result files) and the list length.
+// The four models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length.
 const MODELS = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'han_amazon_lp_rand6_d3_s1', 'gat_union_s1']
 const VIEW = `size=custom&models=${MODELS.join(',')}&k=5`
 
 const SHOTS = [
+  { file: 'app_home.png', path: '/', landing: true },
   { file: 'app_user.png', path: `/users/A29SHMCIJG2NSO?${VIEW}`, columns: MODELS.length, openLists: true },
   { file: 'app_product.png', path: `/products/0201924889?${VIEW}`, columns: MODELS.length },
   { file: 'app_models.png', path: '/models', table: true },
-  { file: 'app_home.png', path: '/', landing: true },
 ]
 
 // The report fits each figure into the text width (15.5 cm) and at most 0.75 of the text height
@@ -146,4 +146,4 @@ try {
   fail(`Stopped: ${error.message}`)
 }
 await browser.close()
-console.log('\nDone. The report uses app_user.png, app_product.png and app_models.png; app_home.png is extra.')
+console.log('\nDone. These are Hình 4.4-4.7 of the report; it reads them from its Images folder.')

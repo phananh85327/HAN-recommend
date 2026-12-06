@@ -86,7 +86,7 @@ random columns are different draws, each model's median by its own validation BP
 | `npm test` | Unit tests (Vitest and Testing Library, against a mocked API) |
 | `npm run build` | A static site in `dist/` |
 | `npm run preview` | Serves `dist/` on http://localhost:4173, with the same forwarding to the API |
-| `npm run shots -- <folder>` | Saves the report's three screenshots and one of the landing page in `<folder>` (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
+| `npm run shots -- <folder>` | Saves the report's four screenshots (Hình 4.4-4.7: the landing page, a customer, a product, the models) in `<folder>` (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
 | `npm run covers` | Saves the landing page's covers in `public/covers/`, so it shows them without internet |
 
 To serve `dist/` from anywhere else, build it with the API's address in `VITE_API_BASE` (in
