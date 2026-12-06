@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { DETAILS_TITLE, productDetails } from '../format.js'
+import { DETAILS_TITLE, decimal, productDetails } from '../format.js'
 import CategoryLine from './CategoryLine.jsx'
 import GroupBadge from './GroupBadge.jsx'
 
@@ -9,7 +9,7 @@ export default function ProductCard({ item, overlap = 1, reviewed = false, score
   const details = productDetails(item)
   return (
     <li className="card">
-      <span className="rank" aria-label={`rank ${item.rank}`}>{item.rank}</span>
+      <span className="rank" aria-label={`hạng ${item.rank}`}>{item.rank}</span>
       <div className="card-body">
         <Link to={`/products/${encodeURIComponent(item.asin)}`} className="card-title" title={item.title}>
           {item.title || item.asin}
@@ -18,16 +18,16 @@ export default function ProductCard({ item, overlap = 1, reviewed = false, score
           <GroupBadge group={item.group} />
           <span className="asin">{item.asin}</span>
           {details && <span className="details" title={DETAILS_TITLE}>{details}</span>}
-          {reviewed && <span className="tag tag-reviewed">reviewed</span>}
+          {reviewed && <span className="tag tag-reviewed">đã nhận xét</span>}
           {overlap > 1 && (
-            <span className="tag" title={`This product is in ${overlap} of the lists shown`}>
-              in {overlap} lists
+            <span className="tag" title={`Sản phẩm này có trong ${overlap} danh sách trên trang`}>
+              có trong {overlap} danh sách
             </span>
           )}
         </div>
         <CategoryLine path={item.category} />
       </div>
-      <span className="score" title={scoreLabel}>{item.score.toFixed(3)}</span>
+      <span className="score" title={scoreLabel}>{decimal(item.score, 3)}</span>
     </li>
   )
 }

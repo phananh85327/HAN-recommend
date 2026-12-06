@@ -5,7 +5,7 @@ import GroupBadge from '../components/GroupBadge.jsx'
 import ModelControls from '../components/ModelControls.jsx'
 import RecommendationGrid from '../components/RecommendationGrid.jsx'
 import { ErrorBox, Loading } from '../components/Status.jsx'
-import { categoryPath, count } from '../format.js'
+import { categoryPath, count, decimal } from '../format.js'
 
 const FIRST_PATHS = 10
 
@@ -17,12 +17,12 @@ function Categories({ paths }) {
   const shown = all ? paths : paths.slice(0, FIRST_PATHS)
   return (
     <div className="categories">
-      <h3>Categories</h3>
+      <h3>Danh mục</h3>
       <ul className="plain">
         {shown.map((path, i) => <li key={i}>{categoryPath(path)}</li>)}
       </ul>
       {!all && paths.length > FIRST_PATHS && (
-        <button type="button" onClick={() => setAll(true)}>Show all {paths.length}</button>
+        <button type="button" onClick={() => setAll(true)}>Hiện cả {paths.length} chuỗi</button>
       )}
     </div>
   )
@@ -50,7 +50,7 @@ export default function ProductPage() {
       {info.loading && <Loading />}
       {info.error && (
         <>
-          <h1>Product <span className="mono">{asin}</span></h1>
+          <h1>Sản phẩm <span className="mono">{asin}</span></h1>
           <ErrorBox error={info.error} />
         </>
       )}
@@ -61,34 +61,34 @@ export default function ProductPage() {
             <p className="meta">
               <GroupBadge group={info.data.product.group} />
               <span className="asin">ASIN {info.data.product.asin}</span>
-              <span>{count(info.data.product.reviewers ?? info.data.reviewers)} reviewers in the data</span>
+              <span>{count(info.data.product.reviewers ?? info.data.reviewers)} người dùng đã nhận xét trong dữ liệu</span>
               {typeof info.data.product.avg_rating === 'number' && (
-                <span>★ {info.data.product.avg_rating.toFixed(1)} average rating</span>
+                <span>★ {decimal(info.data.product.avg_rating, 1)} điểm đánh giá trung bình</span>
               )}
               {typeof info.data.product.sales_rank === 'number' && (
-                <span>Sales rank {count(info.data.product.sales_rank)}</span>
+                <span>Thứ hạng bán chạy {count(info.data.product.sales_rank)}</span>
               )}
               <a href={`https://www.amazon.com/dp/${encodeURIComponent(asin)}`} target="_blank" rel="noreferrer">
-                Amazon page
+                Trang Amazon
               </a>
             </p>
             <Categories key={asin} paths={info.data.product.categories} />
             <p className="hint">
-              Rating, sales rank (lower sells better) and categories are Amazon's, from the 2006 data, so
-              the Amazon page may no longer exist.
+              Điểm đánh giá, thứ hạng bán chạy (càng nhỏ càng bán chạy) và danh mục là của Amazon, lấy từ dữ
+              liệu năm 2006, nên trang Amazon có thể không còn.
             </p>
           </section>
-          <h2>Similar products</h2>
+          <h2>Sản phẩm tương tự</h2>
           <ModelControls selection={selection} models={usable} />
-          <p className="hint">Products whose vectors point the same way as this one's (cosine similarity).</p>
+          <p className="hint">Các sản phẩm có vectơ cùng hướng nhất với vectơ của sản phẩm này (độ tương tự cosin).</p>
           {names.length === 0 ? (
-            <p className="muted">No model selected.</p>
+            <p className="muted">Chưa chọn mô hình nào.</p>
           ) : similar.loading ? (
-            <Loading what="Finding similar products" />
+            <Loading what="Đang tìm sản phẩm tương tự" />
           ) : similar.error ? (
             <ErrorBox error={similar.error} />
           ) : similar.data && (
-            <RecommendationGrid results={similar.data.results} scoreLabel="Cosine similarity to this product" />
+            <RecommendationGrid results={similar.data.results} scoreLabel="Độ tương tự cosin với sản phẩm này" />
           )}
         </>
       )}

@@ -1,17 +1,19 @@
 import { ErrorBox, Loading } from '../components/Status.jsx'
-import { kindLabel, shortArch } from '../models.js'
+import { decimal } from '../format.js'
+import { familyLabel, kindLabel, shortArch } from '../models.js'
 import { useServed } from '../served.jsx'
 
-const num = (value, digits) => (typeof value === 'number' ? value.toFixed(digits) : '-')
+const num = (value, digits) => (typeof value === 'number' ? decimal(value, digits) : '-')
 
 export default function ModelsPage() {
   const { models, loading, error } = useServed()
   return (
     <div>
-      <h1>Models</h1>
+      <h1>Mô hình</h1>
       <p className="hint">
-        The results the API serves. Test Hit@10 and NDCG@10 rank each test purchase against 99 sampled
-        negatives; validation BPR is the loss the runs were picked by (lower is better).
+        Các kết quả mà dịch vụ đang phục vụ. Hit@10 và NDCG@10 thử nghiệm xếp hạng mỗi cạnh thử nghiệm so
+        với 99 mẫu âm. BPR xác thực là hàm mất mát trên tập xác thực, dùng để chọn giữa các lần chạy (càng
+        nhỏ càng tốt).
       </p>
       {loading && <Loading />}
       {error && <ErrorBox error={error} />}
@@ -19,15 +21,15 @@ export default function ModelsPage() {
         <table>
           <thead>
             <tr>
-              <th>Result</th><th>Model</th><th>Path set</th><th>Meta-paths</th>
-              <th className="num">Test Hit@10</th><th className="num">Test NDCG@10</th><th className="num">Val BPR</th>
+              <th>Kết quả</th><th>Mô hình</th><th>Tập meta-path</th><th>Các meta-path</th>
+              <th className="num">Hit@10 thử nghiệm</th><th className="num">NDCG@10 thử nghiệm</th><th className="num">BPR xác thực</th>
             </tr>
           </thead>
           <tbody>
             {models.map(m => (
               <tr key={m.name}>
                 <td className="mono">{m.name}</td>
-                <td>{m.model}</td>
+                <td>{familyLabel(m.model)}</td>
                 <td>{kindLabel(m.kind)}{shortArch(m.arch) && ` (${shortArch(m.arch)})`}</td>
                 <td className="mono">{m.paths.join(' ') || '-'}</td>
                 <td className="num">{num(m.test_hit10, 3)}</td>

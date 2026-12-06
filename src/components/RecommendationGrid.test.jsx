@@ -21,7 +21,8 @@ describe('RecommendationGrid', () => {
     expect(columns).toHaveLength(2)
     expect(within(columns[0]).getByText('HAN')).toBeInTheDocument()
     expect(within(columns[0]).getByText(/manual_6/)).toBeInTheDocument()
-    expect(within(columns[1]).getByText('metapath2vec')).toBeInTheDocument()
+    expect(within(columns[1]).getByText('Metapath2Vec')).toBeInTheDocument()
+    expect(within(columns[0]).getByText('Hit@10 thử nghiệm 0,600')).toBeInTheDocument()
     expect(within(columns[0]).getAllByRole('listitem')).toHaveLength(2)
   })
 
@@ -29,8 +30,8 @@ describe('RecommendationGrid', () => {
     show()
     const links = screen.getAllByRole('link', { name: 'Effective C++' })
     expect(links[0]).toHaveAttribute('href', '/products/0201924889')
-    expect(screen.getAllByText('in 2 lists')).toHaveLength(2)
-    expect(screen.queryByText('Design Patterns').closest('li')).not.toHaveTextContent('in 2 lists')
+    expect(screen.getAllByText('có trong 2 danh sách')).toHaveLength(2)
+    expect(screen.queryByText('Design Patterns').closest('li')).not.toHaveTextContent('có trong 2 danh sách')
   })
 
   it('shows the rating and reviewers the API sends, and nothing for products without them', () => {
@@ -39,8 +40,8 @@ describe('RecommendationGrid', () => {
       items: items({ ...book, avg_rating: 4.5, reviewers: 30 }, product('0201633612', 'Design Patterns')),
     }]
     render(<MemoryRouter><RecommendationGrid results={withDetails} /></MemoryRouter>)
-    expect(screen.getByText('Effective C++').closest('li')).toHaveTextContent('★ 4.5 · 30 reviewers')
-    expect(screen.getByText('Design Patterns').closest('li')).not.toHaveTextContent('reviewers')
+    expect(screen.getByText('Effective C++').closest('li')).toHaveTextContent('★ 4,5 · 30 người nhận xét')
+    expect(screen.getByText('Design Patterns').closest('li')).not.toHaveTextContent('người nhận xét')
   })
 
   it('shows a card\'s category path, shortened, with the full path on hover; nothing without one', () => {
@@ -61,7 +62,7 @@ describe('RecommendationGrid', () => {
 
   it('marks products the customer reviewed', () => {
     show({ reviewed: new Set(['B000002UB2']) })
-    expect(screen.getByText('Abbey Road').closest('li')).toHaveTextContent('reviewed')
-    expect(screen.getByText('Design Patterns').closest('li')).not.toHaveTextContent('reviewed')
+    expect(screen.getByText('Abbey Road').closest('li')).toHaveTextContent('đã nhận xét')
+    expect(screen.getByText('Design Patterns').closest('li')).not.toHaveTextContent('đã nhận xét')
   })
 })

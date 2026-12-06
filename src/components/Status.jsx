@@ -1,4 +1,4 @@
-export function Loading({ what = 'Loading' }) {
+export function Loading({ what = 'Đang tải' }) {
   return <p className="muted" role="status">{what}…</p>
 }
 

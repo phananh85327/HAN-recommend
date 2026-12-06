@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError, api, query } from './api.js'
+import { ApiError, api, query, translateError } from './api.js'
 import { mockApi } from './test/mockApi.js'
 
 describe('query', () => {
@@ -23,9 +23,15 @@ describe('api', () => {
     expect(url.searchParams.get('exclude_seen')).toBe('false')
   })
 
-  it('passes on the API\'s own error message', async () => {
+  it('says a wrong customer ID in Vietnamese', async () => {
     mockApi([[/^\/api\/users\/NOBODY$/, () => [404, { error: "user 'NOBODY' not found" }]]])
-    await expect(api.user('NOBODY')).rejects.toMatchObject({ status: 404, message: "user 'NOBODY' not found" })
+    await expect(api.user('NOBODY')).rejects.toMatchObject({ status: 404, message: 'Không tìm thấy người dùng NOBODY.' })
+  })
+
+  it('translates the errors a viewer can cause and keeps the API\'s text for the others', () => {
+    expect(translateError("product 'X1' not found")).toBe('Không tìm thấy sản phẩm X1.')
+    expect(translateError("model 'han_x_s1' not served; see /api/models")).toBe('Dịch vụ không phục vụ mô hình han_x_s1.')
+    expect(translateError('give q=<words>')).toBe('Dịch vụ gợi ý báo lỗi: give q=<words>')
   })
 
   it('says how to start the API when it cannot be reached', async () => {

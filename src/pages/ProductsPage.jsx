@@ -23,20 +23,20 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <h1>Products</h1>
+      <h1>Sản phẩm</h1>
       <form className="row" onSubmit={search} role="search">
         <label>
-          Title or ASIN
-          <input value={text} onChange={e => setText(e.target.value)} placeholder="e.g. harry potter, c++, B000002UB2" />
+          Tiêu đề hoặc mã ASIN
+          <input value={text} onChange={e => setText(e.target.value)} placeholder="vd. harry potter, c++, B000002UB2" />
         </label>
-        <button type="submit">Search</button>
+        <button type="submit">Tìm</button>
       </form>
-      <p className="hint">Every word must appear in the title or the ASIN.</p>
-      {results.loading && q && <Loading what="Searching" />}
+      <p className="hint">Mọi từ tìm kiếm phải có trong tiêu đề hoặc mã ASIN.</p>
+      {results.loading && q && <Loading what="Đang tìm" />}
       {results.error && <ErrorBox error={results.error} />}
       {results.data && (
         results.data.products.length === 0 ? (
-          <p className="muted">No product matches "{q}".</p>
+          <p className="muted">Không có sản phẩm nào khớp với “{q}”.</p>
         ) : (
           <ul className="plain results">
             {results.data.products.map(p => (
@@ -53,7 +53,7 @@ export default function ProductsPage() {
       )}
       {!q && (
         <>
-          <h2>Scenarios</h2>
+          <h2>Sản phẩm mẫu</h2>
           <DemoList items={DEMO_PRODUCTS.map(p => ({ to: `/products/${p.asin}`, title: p.title, note: p.note, code: p.asin }))} />
         </>
       )}

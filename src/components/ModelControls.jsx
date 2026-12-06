@@ -21,27 +21,27 @@ export default function ModelControls({ selection, models, children }) {
   return (
     <div className="controls">
       <label>
-        Models
+        Mô hình
         <select value={String(size)} onChange={e => changeSize(e.target.value)}>
           {sizeOptions.map(n => (
-            <option key={n} value={String(n)}>{n}-path sets + GAT</option>
+            <option key={n} value={String(n)}>Các tập {n} meta-path và GAT</option>
           ))}
-          <option value="all">All served models</option>
-          <option value="custom">Choose models…</option>
+          <option value="all">Mọi mô hình đang phục vụ</option>
+          <option value="custom">Tự chọn mô hình…</option>
         </select>
       </label>
       <label>
-        List length
+        Độ dài danh sách
         <select value={k} onChange={e => update({ k: e.target.value })}>
           {K_OPTIONS.map(n => (
-            <option key={n} value={n}>Top {n}</option>
+            <option key={n} value={n}>{n} sản phẩm</option>
           ))}
         </select>
       </label>
       {children}
       {size === 'custom' && (
         <fieldset className="picker">
-          <legend>Models to show</legend>
+          <legend>Các mô hình được hiển thị</legend>
           {models.map(m => (
             <label key={m.name} className="check">
               <input type="checkbox" checked={custom.includes(m.name)} onChange={e => toggle(m.name, e.target.checked)} />

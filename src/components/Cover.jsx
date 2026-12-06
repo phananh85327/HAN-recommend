@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { groupLabel } from '../format.js'
 
 const KNOWN = new Set(['book', 'dvd', 'music', 'video'])
 
@@ -13,9 +14,9 @@ export default function Cover({ asin, src, group, title, decorative = false }) {
     return (
       <div
         className={`cover cover-blank ${KNOWN.has(key) ? `group-${key}` : ''}`}
-        {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': `${title}: no cover` })}
+        {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': `${title}: không có ảnh bìa` })}
       >
-        {group || 'Product'}
+        {groupLabel(group)}
       </div>
     )
   }
@@ -23,7 +24,7 @@ export default function Cover({ asin, src, group, title, decorative = false }) {
     <img
       className="cover"
       src={sources[tried]}
-      alt={decorative ? '' : `Cover of ${title}`}
+      alt={decorative ? '' : `Bìa của ${title}`}
       onError={() => setTried(t => t + 1)}
     />
   )

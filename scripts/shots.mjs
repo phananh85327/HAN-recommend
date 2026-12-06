@@ -1,19 +1,20 @@
-// shots.mjs -- takes the three screenshots of the report's Section 4.5 from the running app, set up
-// as the text describes them:
+// scripts/shots.mjs -- takes the screenshots of the report's Section 4.5 from the running app, set up
+// as the text describes them, plus the landing page:
 //   app_user.png     Hình 4.4: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1,
-//                    on M6 and on the random set, plus GAT, top 5, "What they reviewed" opened
-//   app_product.png  Hình 4.5: Effective C++ (ASIN 0201924889) with the same four models, top 5
-//   app_models.png   Hình 4.6: the Models page
+//                    on M6 and on the random set, plus GAT, 5 products each, with the list
+//                    "Các sản phẩm đã nhận xét" opened
+//   app_product.png  Hình 4.5: Effective C++ (ASIN 0201924889) with the same four models, 5 products
+//   app_models.png   Hình 4.6: the Models page ("Mô hình")
+//   app_home.png     the landing page ("Trang chủ"), for the slides or a new figure
 //
-// First start the API (recommend_api.bat in HAN-improve, port 8000) and the UI (npm run dev in
-// han-recommend, port 5173), and check that http://localhost:5173 says "13 models served". Then, in
-// this folder:
-//   npm install                 once: installs playwright-core (no browser download)
-//   node shots.mjs [folder]     writes the three PNGs to the folder (default: this folder)
+// First start the API (recommend_api.bat in HAN-improve, port 8000) and the app (npm run dev), and
+// check that http://localhost:5173 says "13 mô hình đang phục vụ". For the landing page's covers
+// without internet, run `npm run covers` once beforehand. Then, in another window in this folder:
+//   npm run shots -- <folder>    writes the four PNGs to the folder, e.g. the report's Images folder
 //
-// It drives the Microsoft Edge that comes with Windows, in light mode, 1600 px wide (the app's full
-// width) at twice the pixel density, and photographs each whole page. Optional settings (in cmd,
-// "set NAME=value" before running it):
+// It drives the Microsoft Edge that comes with Windows (through playwright-core, which downloads no
+// browser), in light mode, 1600 px wide (the app's full width) at twice the pixel density, and
+// photographs each whole page. Optional settings (in cmd, "set NAME=value" before running it):
 //   APP_URL       the app's address (default http://localhost:5173)
 //   WIDTH         the page width in CSS pixels (default 1600)
 //   BROWSER       msedge (default) or chrome
@@ -25,7 +26,11 @@ import { join, resolve } from 'node:path'
 
 const APP_URL = (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '')
 const WIDTH = Number(process.env.WIDTH || 1600)
-const OUT = resolve(process.argv[2] || '.')
+if (!process.argv[2]) {
+  console.error('Usage: npm run shots -- <folder>   (the folder for the PNGs, e.g. the report\'s Images folder)')
+  process.exit(1)
+}
+const OUT = resolve(process.argv[2])
 
 // The four models of Hình 4.4 and 4.5 (the API's names for the result files) and the list length.
 const MODELS = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'han_amazon_lp_rand6_d3_s1', 'gat_union_s1']
@@ -35,6 +40,7 @@ const SHOTS = [
   { file: 'app_user.png', path: `/users/A29SHMCIJG2NSO?${VIEW}`, columns: MODELS.length, openLists: true },
   { file: 'app_product.png', path: `/products/0201924889?${VIEW}`, columns: MODELS.length },
   { file: 'app_models.png', path: '/models', table: true },
+  { file: 'app_home.png', path: '/', landing: true },
 ]
 
 // The report fits each figure into the text width (15.5 cm) and at most 0.75 of the text height
@@ -46,8 +52,9 @@ function fail(message) {
   process.exit(1)
 }
 
-/** Waits until the page has its data: the header's API status, the model columns or the table,
- *  and no "Loading..." line left. Throws with the page's own message when it shows an error. */
+/** Waits until the page has its data: the header's API status, then the model columns, the table or
+ *  the landing page's counts and covers, and no "Đang tải…" line left. Throws with the page's own
+ *  message when it shows an error. The checks use the app's structure, not its words. */
 async function waitForPage(page, shot) {
   await page.waitForFunction(() => {
     const status = document.querySelector('.topbar .status')
@@ -56,7 +63,7 @@ async function waitForPage(page, shot) {
   const banner = page.locator('.banner')
   if (await banner.count()) {
     throw new Error(`the app cannot reach the API. Start recommend_api.bat in HAN-improve first.\n` +
-      `The app says: ${(await banner.innerText()).trim().replace(/\s*Try again$/, '')}`)
+      `The app says: ${(await banner.innerText()).trim().replace(/\s*Thử lại$/, '')}`)
   }
   const shows = async () => {
     const alert = page.locator('main [role="alert"]')
@@ -65,6 +72,7 @@ async function waitForPage(page, shot) {
   try {
     if (shot.columns) await page.locator('.grid .column').nth(shot.columns - 1).waitFor()
     if (shot.table) await page.locator('main table tbody tr').first().waitFor()
+    if (shot.landing) await page.locator('main .stats').waitFor()
   } catch (error) {
     const message = await shows()
     if (message) throw new Error(`the page shows an error: ${message}`)
@@ -77,6 +85,11 @@ async function waitForPage(page, shot) {
   await page.waitForFunction(() => !document.querySelector('[role="status"]'))
   const message = await shows()
   if (message) throw new Error(`the page shows an error: ${message}`)
+  if (shot.landing) {
+    // each cover has loaded, or failed over to the next source or to a tile in the group's colour
+    await page.waitForLoadState('networkidle')
+    await page.waitForFunction(() => [...document.querySelectorAll('img.cover')].every(img => img.complete))
+  }
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -97,7 +110,7 @@ try {
   // A short window: the app stretches to at least the window's height, so a tall window would add
   // empty space above the footer of a short page. Each photo still takes the whole page.
   const context = await browser.newContext({
-    viewport: { width: WIDTH, height: 400 }, deviceScaleFactor: 2, colorScheme: 'light',
+    viewport: { width: WIDTH, height: 400 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'vi-VN',
   })
   const page = await context.newPage()
   page.setDefaultTimeout(120_000)   // the API loads a model's file on its first query
@@ -106,7 +119,7 @@ try {
     try {
       await page.goto(url)
     } catch (error) {
-      throw new Error(`nothing answers at ${APP_URL}. Start the UI with "npm run dev" in han-recommend ` +
+      throw new Error(`nothing answers at ${APP_URL}. Start the app with "npm run dev" in han-recommend ` +
         `first.\n(${error.message.split('\n')[0]})`)
     }
     try {
@@ -124,7 +137,7 @@ try {
     console.log(`${file}: ${WIDTH} x ${height} (saved at ${2 * WIDTH} x ${2 * height} pixels), ` +
       `height ${ratio.toFixed(2)} x width`)
     if (ratio > MAX_RATIO) {
-      console.log(`  Taller than the report's figure box (${MAX_RATIO} x width), so LaTeX will shrink ` +
+      console.log(`  Taller than the report's figure box (${MAX_RATIO} x width), so LaTeX would shrink ` +
         `it to fit. Crop it (the footer, say) to keep it at the full text width.`)
     }
   }
@@ -133,4 +146,4 @@ try {
   fail(`Stopped: ${error.message}`)
 }
 await browser.close()
-console.log('\nDone. Put the three files in the report\'s Images folder (if they are not there already).')
+console.log('\nDone. The report uses app_user.png, app_product.png and app_models.png; app_home.png is extra.')

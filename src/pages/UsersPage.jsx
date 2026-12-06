@@ -4,6 +4,7 @@ import { api } from '../api.js'
 import DemoList from '../components/DemoList.jsx'
 import { ErrorBox, Loading } from '../components/Status.jsx'
 import { DEMO_USERS } from '../config.js'
+import { count } from '../format.js'
 import { useAsync } from '../hooks.js'
 
 const SAMPLE_SIZE = 12
@@ -35,44 +36,44 @@ export default function UsersPage() {
 
   return (
     <div>
-      <h1>Customers</h1>
+      <h1>Người dùng</h1>
       <form className="row" onSubmit={open}>
         <label>
-          Customer ID or user index
-          <input value={lookup} onChange={e => setLookup(e.target.value)} placeholder="e.g. A29SHMCIJG2NSO" />
+          Mã khách hàng hoặc chỉ số người dùng
+          <input value={lookup} onChange={e => setLookup(e.target.value)} placeholder="vd. A29SHMCIJG2NSO" />
         </label>
-        <button type="submit">Show recommendations</button>
+        <button type="submit">Xem gợi ý</button>
       </form>
 
-      <h2>Scenarios</h2>
+      <h2>Người dùng mẫu</h2>
       <DemoList items={DEMO_USERS.map(u => ({ to: `/users/${u.id}`, title: u.title, note: u.note, code: u.id }))} />
 
-      <h2>A random sample</h2>
+      <h2>Một mẫu ngẫu nhiên</h2>
       <form className="row" onSubmit={applyRange}>
         <label>
-          Reviewed at least
+          Đã nhận xét ít nhất
           <input type="number" min="0" value={range.min} onChange={e => setRange({ ...range, min: whole(e.target.value, 0) })} />
         </label>
         <label>
-          and at most
+          và nhiều nhất
           <input type="number" min="0" value={range.max} onChange={e => setRange({ ...range, max: whole(e.target.value, 0) })} />
         </label>
-        <button type="submit">Show</button>
+        <button type="submit">Hiện</button>
         <button type="button" onClick={() => setParams({ min: String(min), max: String(max), seed: String(seed + 1) })}>
-          Another sample
+          Mẫu khác
         </button>
       </form>
-      <p className="hint">Customers with about 6-20 reviewed products make the clearest lists.</p>
+      <p className="hint">Người dùng đã nhận xét khoảng 6–20 sản phẩm cho các danh sách dễ đánh giá nhất.</p>
       {sample.loading && <Loading />}
       {sample.error && <ErrorBox error={sample.error} />}
       {sample.data && (
         <>
           <p className="muted">
-            {sample.data.matching.toLocaleString('en-US')} customers reviewed {min}-{max} products.
+            {count(sample.data.matching)} người dùng đã nhận xét từ {min} đến {max} sản phẩm.
           </p>
           <table>
             <thead>
-              <tr><th>Customer ID</th><th>Reviewed</th></tr>
+              <tr><th>Mã khách hàng</th><th>Số sản phẩm đã nhận xét</th></tr>
             </thead>
             <tbody>
               {sample.data.users.map(u => (

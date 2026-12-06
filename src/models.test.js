@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canFindSimilar, modelLabel, modelsForSize, shortArch, sizes, sortModels } from './models.js'
+import { canFindSimilar, familyLabel, modelLabel, modelsForSize, shortArch, sizes, sortModels } from './models.js'
 import { MODELS } from './test/mockApi.js'
 
 describe('model grouping', () => {
@@ -22,8 +22,11 @@ describe('model grouping', () => {
   it('labels models', () => {
     expect(shortArch('amazon_lp_v3_f6_a1')).toBe('v3_f6_a1')
     expect(shortArch('-')).toBe('')
-    expect(modelLabel(MODELS[0])).toBe('GAT, no meta-paths')
-    expect(modelLabel(MODELS[3])).toBe('HAN, manual (manual_6)')
+    expect(modelLabel(MODELS[0])).toBe('GAT, không dùng meta-path')
+    expect(modelLabel(MODELS[3])).toBe('HAN, thủ công (manual_6)')
+    expect(modelLabel(MODELS[4])).toBe('HAN, tự động (LMSPS) (v3_f6_a1)')
+    expect(['HAN', 'metapath2vec', 'GAT', 'popularity'].map(familyLabel))
+      .toEqual(['HAN', 'Metapath2Vec', 'GAT', 'Độ phổ biến'])
   })
 
   it('leaves popularity out of "similar products"', () => {

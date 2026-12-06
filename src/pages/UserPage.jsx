@@ -5,6 +5,7 @@ import GroupBadge from '../components/GroupBadge.jsx'
 import ModelControls from '../components/ModelControls.jsx'
 import RecommendationGrid from '../components/RecommendationGrid.jsx'
 import { ErrorBox, Loading } from '../components/Status.jsx'
+import { groupNoun } from '../format.js'
 import { useAsync } from '../hooks.js'
 import { useSelection } from '../selection.js'
 import { useServed } from '../served.jsx'
@@ -12,14 +13,14 @@ import { useServed } from '../served.jsx'
 function Profile({ data }) {
   const counts = {}
   for (const p of data.products) counts[p.group] = (counts[p.group] || 0) + 1
-  const mix = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${n} ${g}`).join(', ')
+  const mix = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([g, n]) => `${n} ${groupNoun(g)}`).join(', ')
   return (
     <section className="panel">
       <p>
-        Reviewed <strong>{data.user.reviewed}</strong> products ({mix}). User index {data.user.index}.
+        Đã nhận xét <strong>{data.user.reviewed}</strong> sản phẩm ({mix}). Chỉ số người dùng {data.user.index}.
       </p>
       <details>
-        <summary>What they reviewed</summary>
+        <summary>Các sản phẩm đã nhận xét</summary>
         <ul className="plain">
           {data.products.map(p => (
             <li key={p.asin}>
@@ -51,13 +52,13 @@ export default function UserPage() {
 
   return (
     <div>
-      <h1>Customer <span className="mono">{id}</span></h1>
+      <h1>Người dùng <span className="mono">{id}</span></h1>
       {profile.loading && <Loading />}
       {profile.error && <ErrorBox error={profile.error} />}
       {profile.data && <Profile data={profile.data} />}
       {!profile.error && (
         <section>
-          <h2>Recommendations</h2>
+          <h2>Danh sách gợi ý</h2>
           <ModelControls selection={selection} models={models}>
             <label className="check">
               <input
@@ -65,25 +66,25 @@ export default function UserPage() {
                 checked={showSeen}
                 onChange={e => selection.update({ seen: e.target.checked ? 'show' : null })}
               />
-              Include products they already reviewed
+              Gồm cả các sản phẩm người dùng đã nhận xét
             </label>
           </ModelControls>
           <p className="hint">
             {showSeen
-              ? 'Products the customer reviewed are marked "reviewed". They include the held-out test purchases, so a model that knows the customer ranks several of them near the top.'
-              : 'Every product the customer reviewed is left out, held-out test purchases included: the lists show what each model would recommend next.'}
+              ? 'Các sản phẩm người dùng đã nhận xét được đánh dấu "đã nhận xét". Chúng gồm cả các sản phẩm được giữ lại để thử nghiệm, nên một mô hình hiểu người dùng sẽ xếp vài sản phẩm trong số đó gần đầu danh sách.'
+              : 'Mọi sản phẩm người dùng đã nhận xét đều bị loại khỏi danh sách, kể cả các sản phẩm được giữ lại để thử nghiệm. Nhờ vậy danh sách cho thấy mỗi mô hình sẽ gợi ý gì tiếp theo.'}
           </p>
           {names.length === 0 ? (
-            <p className="muted">No model selected.</p>
+            <p className="muted">Chưa chọn mô hình nào.</p>
           ) : recs.loading ? (
-            <Loading what="Ranking products" />
+            <Loading what="Đang xếp hạng sản phẩm" />
           ) : recs.error ? (
             <ErrorBox error={recs.error} />
           ) : recs.data && (
             <RecommendationGrid
               results={recs.data.results}
               reviewed={reviewed}
-              scoreLabel="Score: the dot product of the customer's and the product's vectors"
+              scoreLabel="Điểm: tích vô hướng giữa vectơ của người dùng và vectơ của sản phẩm"
             />
           )}
         </section>

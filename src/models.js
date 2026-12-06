@@ -5,7 +5,12 @@
 
 const FAMILY_ORDER = { HAN: 0, metapath2vec: 1, GAT: 2, popularity: 3 }
 const KIND_ORDER = { 'automatic (LMSPS)': 0, manual: 1, random: 2, other: 3, none: 4 }
-const KIND_LABEL = { 'automatic (LMSPS)': 'automatic (LMSPS)', none: 'no meta-paths' }
+// Labels in Vietnamese, as in the report; the API's own values (above) stay as they are.
+const FAMILY_LABEL = { metapath2vec: 'Metapath2Vec', popularity: 'Độ phổ biến' }
+const KIND_LABEL = {
+  'automatic (LMSPS)': 'tự động (LMSPS)', manual: 'thủ công', random: 'chọn ngẫu nhiên', other: 'khác',
+  none: 'không dùng meta-path',
+}
 
 export function sortModels(models) {
   return [...models].sort((a, b) =>
@@ -29,14 +34,19 @@ export function shortArch(arch) {
   return !arch || arch === '-' ? '' : arch.replace(/^amazon_lp_/, '')
 }
 
+/** The model's name as the report writes it: HAN, Metapath2Vec, GAT. */
+export function familyLabel(model) {
+  return FAMILY_LABEL[model] ?? model
+}
+
 export function kindLabel(kind) {
   return KIND_LABEL[kind] ?? kind
 }
 
-/** One line naming a model, e.g. "HAN, manual (manual_6)". */
+/** One line naming a model, e.g. "HAN, thủ công (manual_6)". */
 export function modelLabel(m) {
   const arch = shortArch(m.arch)
-  return `${m.model}, ${kindLabel(m.kind)}${arch ? ` (${arch})` : ''}`
+  return `${familyLabel(m.model)}, ${kindLabel(m.kind)}${arch ? ` (${arch})` : ''}`
 }
 
 /** Popularity's product embedding is a single number, so the API refuses "similar products" for it. */

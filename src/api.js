@@ -3,7 +3,7 @@
 // server, which forwards them; VITE_API_BASE points a built copy straight at the API instead.
 const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
 
-export const OFFLINE_HINT = 'Start recommend_api.bat in the HAN-improve folder, then try again.'
+export const OFFLINE_HINT = 'Hãy chạy recommend_api.bat trong thư mục HAN-improve rồi thử lại.'
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -21,13 +21,23 @@ export function query(params = {}) {
   return text ? `?${text}` : ''
 }
 
+/** The API writes its errors in English. The ones a viewer can cause (a wrong customer ID or ASIN)
+ *  are said in Vietnamese; any other keeps the API's text, for whoever runs it. */
+export function translateError(message) {
+  let m
+  if ((m = /^user '(.*?)' not found/.exec(message))) return `Không tìm thấy người dùng ${m[1]}.`
+  if ((m = /^product '(.*?)' not found/.exec(message))) return `Không tìm thấy sản phẩm ${m[1]}.`
+  if ((m = /^model '(.*?)' not served/.exec(message))) return `Dịch vụ không phục vụ mô hình ${m[1]}.`
+  return `Dịch vụ gợi ý báo lỗi: ${message}`
+}
+
 async function get(path, params) {
   const url = `${BASE}/api/${path}${query(params)}`
   let res
   try {
     res = await fetch(url)
   } catch {
-    throw new ApiError(0, `The recommendation API is not reachable. ${OFFLINE_HINT}`)
+    throw new ApiError(0, `Không kết nối được tới dịch vụ gợi ý. ${OFFLINE_HINT}`)
   }
   let body = null
   try {
@@ -36,10 +46,10 @@ async function get(path, params) {
     // not JSON: the dev server's proxy answers this way when the API is down
   }
   if (!res.ok) {
-    throw new ApiError(res.status, body?.error ||
-      `The recommendation API did not answer (HTTP ${res.status}). ${OFFLINE_HINT}`)
+    throw new ApiError(res.status, body?.error ? translateError(body.error) :
+      `Dịch vụ gợi ý không trả lời (HTTP ${res.status}). ${OFFLINE_HINT}`)
   }
-  if (body === null) throw new ApiError(res.status, `Unexpected answer from ${url}`)
+  if (body === null) throw new ApiError(res.status, `Câu trả lời không đúng dạng từ ${url}`)
   return body
 }
 

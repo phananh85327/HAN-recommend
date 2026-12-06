@@ -7,12 +7,16 @@ random meta-path set, and of GAT, side by side: for a customer, or as the neighb
 The data is the rebuilt Amazon co-purchasing metadata (SNAP), split seed 1: 48,883 products and
 53,569 customers. The app holds no data of its own; everything comes from the API.
 
+The interface is in Vietnamese, with the terms of the thesis report and numbers written the
+Vietnamese way (48.883, 0,666). The API's own error messages are English; the app says the ones a
+viewer can cause (a wrong customer ID or ASIN) in Vietnamese and passes the others on.
+
 ## What you need
 
 - **Node.js 20.19+ or 22.12+** (a current 22 or 24 LTS release is fine). Check with `node -v`.
-- **The HAN-improve API, running.** In the HAN-improve folder, start `recommend_api.bat` (port 8000).
-  It needs the trained results in `output\AMAZON\v3`, the rebuilt `data\AMAZON` and the filtered
-  CSVs; HAN-improve's README, section "Recommendation API", has the steps.
+- **The HAN-improve API, running.** In the HAN-improve folder, start `recommend_api.bat` (port
+  8000). It needs the trained results in `output\AMAZON\v3`, the rebuilt `data\AMAZON` and the
+  filtered CSVs; HAN-improve's README, section "Recommendation API", has the steps.
 
 ## Run it
 
@@ -22,8 +26,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm install` is needed once (and after the dependencies change).
-The header says "13 models served" when the API answers; if it does not, a red banner says how to
-start it.
+The header says "13 mô hình đang phục vụ" (13 models served) when the API answers; if it does not, a
+red banner says how to start it.
 
 During development the app's requests to `/api` are forwarded to the API, so the browser talks to
 one address. If the API runs on another port, copy `.env.example` to `.env.local` and set
@@ -31,31 +35,32 @@ one address. If the API runs on another port, copy `.env.example` to `.env.local
 
 ## The pages
 
-| Page | What it shows |
+| Page (menu label) | What it shows |
 |---|---|
-| Start (`/`) | The landing page: what the app does and serves, a way in for a customer ID or a product search, five featured products with their covers, and six customers, all chosen so the lists are easy to judge |
-| Customers (`/users`) | Look up a customer ID or user index, or draw a random sample by number of reviewed products |
+| Start (`/`, Trang chủ) | The landing page: what the app does and serves, a way in for a customer ID or a product search, five featured products with their covers, and six customers, all chosen so the lists are easy to judge |
+| Customers (`/users`, Người dùng) | Look up a customer ID or user index, or draw a random sample by number of reviewed products |
 | Customer (`/users/<customer id>`) | What the customer reviewed, then each model's list side by side |
-| Products (`/products`) | Search by title or ASIN (every word must appear) |
+| Products (`/products`, Sản phẩm) | Search by title or ASIN (every word must appear) |
 | Product (`/products/<ASIN>`) | The product with all its Amazon category paths, then each model's most similar products |
-| Models (`/models`) | The served results, with test Hit@10, NDCG@10 and validation BPR |
+| Models (`/models`, Mô hình) | The served results, with test Hit@10, NDCG@10 and validation BPR |
 
 On the customer and product pages:
-- **Models:** the 6-path sets plus GAT (the default), the 4-path sets plus GAT, every served model,
-  or a choice of your own.
-- **List length:** top 5, 10 or 20.
-- **Include products they already reviewed** (customer page): by default every product the customer
-  reviewed is left out, held-out test purchases included, so the lists show what each model would
-  recommend next. Ticked, the customer's own products are marked "reviewed": a model that knows the
-  customer ranks several of them near the top.
-- **"in N lists"** marks a product that N of the lists on the page contain.
+- **Models** (Mô hình): the 6-path sets plus GAT (the default), the 4-path sets plus GAT, every
+  served model, or a choice of your own.
+- **List length** (Độ dài danh sách): top 5, 10 or 20.
+- **Include products they already reviewed** (Gồm cả các sản phẩm người dùng đã nhận xét, customer
+  page): by default every product the customer reviewed is left out, held-out test purchases
+  included, so the lists show what each model would recommend next. Ticked, the customer's own
+  products are marked "đã nhận xét" (reviewed): a model that knows the customer ranks several of
+  them near the top.
+- **"có trong N danh sách"** (in N lists) marks a product that N of the lists on the page contain.
 - **Each product** shows its group, ASIN, Amazon's average rating, how many customers in the data
   reviewed it, and its Amazon category path: in lists the first path, shortened to its last three
-  levels (`… › Computers & Internet › Programming › C & C++`, the full path on hover). The
-  product page adds its sales rank (lower sells better) and every category path in full, the first
-  10 and then a "Show all" button. All of it comes from the 2006 data. Rating, reviewers and sales
-  rank need the API of HAN-improve commit `49d41e7` or later, and the categories a later one with
-  the category files; with an older API they are left out.
+  levels (`… › Computers & Internet › Programming › C & C++`, the full path on hover). The product
+  page adds its sales rank (lower sells better) and every category path in full, the first 10 and
+  then a "Hiện cả N chuỗi" (show all N) button. All of it comes from the 2006 data. Rating,
+  reviewers and sales rank need the API of HAN-improve commit `49d41e7` or later, and the categories
+  a later one with the category files; with an older API they are left out.
 
 The covers on the landing page come from [Open Library](https://openlibrary.org) (the books, by
 cover id; a book's ASIN in this data is usually its ISBN-10) and the
@@ -81,7 +86,7 @@ random columns are different draws, each model's median by its own validation BP
 | `npm test` | Unit tests (Vitest and Testing Library, against a mocked API) |
 | `npm run build` | A static site in `dist/` |
 | `npm run preview` | Serves `dist/` on http://localhost:4173, with the same forwarding to the API |
-| `npm run shots` | Saves the three screenshots of the report (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
+| `npm run shots -- <folder>` | Saves the report's three screenshots and one of the landing page in `<folder>` (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
 | `npm run covers` | Saves the landing page's covers in `public/covers/`, so it shows them without internet |
 
 To serve `dist/` from anywhere else, build it with the API's address in `VITE_API_BASE` (in
