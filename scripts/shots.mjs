@@ -2,13 +2,14 @@
 // set up as the text describes them:
 //   app_home.png     Hình 4.4: the landing page ("Trang chủ")
 //   app_user.png     Hình 4.5: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1
-//                    and on M6, metapath2vec on M6, plus GAT, 5 products each, with the list
-//                    "Các sản phẩm đã nhận xét" opened
-//   app_product.png  Hình 4.6: Effective C++ (ASIN 0201924889) with the same four models, 5 products
+//                    and on M6, metapath2vec on M6, plus GAT when the API serves it, 5 products
+//                    each, with the list "Các sản phẩm đã nhận xét" opened
+//   app_product.png  Hình 4.6: Effective C++ (ASIN 0201924889) with the same models, 5 products
 //   app_models.png   Hình 4.7: the Models page ("Mô hình")
 //
 // First start the API (recommend_api.bat in HAN-improve, port 8000) and the app (npm run dev), and
-// check that http://localhost:5173 says "9 mô hình đang phục vụ". For the landing page's covers
+// check that http://localhost:5173 says "9 mô hình đang phục vụ" (8 for the report's version without
+// GAT: start the API after "set API_ARGS=--skip-model GAT"). For the landing page's covers
 // without internet, run `npm run covers` once beforehand. Then, in another window in this folder:
 //   npm run shots -- <folder>    writes the four PNGs to the folder, e.g. the report's Images folder
 //
@@ -32,8 +33,13 @@ if (!process.argv[2]) {
 }
 const OUT = resolve(process.argv[2])
 
-// The four models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length.
-const MODELS = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'm2v_amazon_lp_manual_6_s1', 'gat_union_s1']
+// The models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length. GAT is
+// left out when the API does not serve it (the report's version without GAT).
+const WANTED = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'm2v_amazon_lp_manual_6_s1', 'gat_union_s1']
+const served = await fetch(`${APP_URL}/api/models`)
+  .then(res => (res.ok ? res.json() : null))
+  .then(body => (body ? new Set(body.models.map(m => m.name)) : null), () => null)
+const MODELS = WANTED.filter(name => name !== 'gat_union_s1' || !served || served.has(name))
 const VIEW = `size=custom&models=${MODELS.join(',')}&k=5`
 
 const SHOTS = [
@@ -78,7 +84,7 @@ async function waitForPage(page, shot) {
     if (message) throw new Error(`the page shows an error: ${message}`)
     const found = await page.locator('.grid .column').count()
     throw new Error(shot.columns
-      ? `expected ${shot.columns} model columns, found ${found}. Does the API serve its 13 default ` +
+      ? `expected ${shot.columns} model columns, found ${found}. Does the API serve its default ` +
         `models (recommend_api.bat with no --emb)?`
       : error.message)
   }

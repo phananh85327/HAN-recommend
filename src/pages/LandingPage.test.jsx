@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import Layout from '../components/Layout.jsx'
 import { DEMO_PRODUCTS, DEMO_USERS } from '../config.js'
 import { ServedProvider } from '../served.jsx'
-import { mockApi } from '../test/mockApi.js'
+import { MODELS, mockApi } from '../test/mockApi.js'
 import LandingPage from './LandingPage.jsx'
 
 // stand-ins for the pages the landing page leads to: they show where the app went
@@ -47,6 +47,24 @@ describe('landing page', () => {
     for (const u of DEMO_USERS) {
       expect(screen.getByRole('link', { name: new RegExp(u.id) })).toHaveAttribute('href', `/users/${u.id}`)
     }
+  })
+
+  it('mentions GAT among the models only when the API serves it', async () => {
+    mockApi()
+    const { unmount } = visit()
+    await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
+    expect(screen.getByText(/GAT học trực tiếp trên đồ thị/)).toBeInTheDocument()
+    unmount()
+    const withoutGat = MODELS.filter(m => m.model !== 'GAT')
+    mockApi([
+      [/^\/api\/models$/, () => [200, { models: withoutGat }]],
+      [/^\/api\/health$/, () => [200, { status: 'ok', models: withoutGat.length, products: 48883, users: 53569 }]],
+    ])
+    visit()
+    const stats = await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
+    expect(stats).toHaveTextContent(`${withoutGat.length} mô hình đang phục vụ`)
+    expect(screen.getByText(/theo hai cách: tìm kiếm bằng LMSPS/)).toBeInTheDocument()
+    expect(screen.queryByText(/GAT/)).not.toBeInTheDocument()
   })
 
   it('opens a customer page from the customer ID', async () => {

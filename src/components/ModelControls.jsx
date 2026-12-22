@@ -1,5 +1,5 @@
 import { K_OPTIONS } from '../config.js'
-import { modelLabel } from '../models.js'
+import { modelLabel, sizeLabel } from '../models.js'
 
 /** Which models to show and how long the lists are; `selection` comes from useSelection(). */
 export default function ModelControls({ selection, models, children }) {
@@ -24,7 +24,7 @@ export default function ModelControls({ selection, models, children }) {
         Mô hình
         <select value={String(size)} onChange={e => changeSize(e.target.value)}>
           {sizeOptions.map(n => (
-            <option key={n} value={String(n)}>Các tập {n} meta-path và GAT</option>
+            <option key={n} value={String(n)}>{sizeLabel(models, n)}</option>
           ))}
           <option value="all">Mọi mô hình đang phục vụ</option>
           <option value="custom">Tự chọn mô hình…</option>

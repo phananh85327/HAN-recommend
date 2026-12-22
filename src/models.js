@@ -30,6 +30,17 @@ export function modelsForSize(models, size) {
   return sortModels(models.filter(m => m.paths.length === size || m.paths.length === 0))
 }
 
+/** The choice "the sets of n paths", naming the served models without meta-paths that come with it
+ *  (GAT, popularity): "Các tập 6 meta-path và GAT", or just "Các tập 6 meta-path" when none is
+ *  served (the API started with --skip-model GAT, for the report's version without GAT). */
+export function sizeLabel(models, n) {
+  const extras = [...new Set(models.filter(m => m.paths.length === 0).map(m => familyLabel(m.model)))]
+  const base = `Các tập ${n} meta-path`
+  if (!extras.length) return base
+  if (extras.length === 1) return `${base} và ${extras[0]}`
+  return `${base}, ${extras.slice(0, -1).join(', ')} và ${extras[extras.length - 1]}`
+}
+
 /** "amazon_lp_v3_f6_a1" -> "v3_f6_a1"; "" for models without a path set. */
 export function shortArch(arch) {
   return !arch || arch === '-' ? '' : arch.replace(/^amazon_lp_/, '')

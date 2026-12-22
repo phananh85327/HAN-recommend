@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canFindSimilar, familyLabel, modelLabel, modelsForSize, shortArch, sizes, sortModels } from './models.js'
+import { canFindSimilar, familyLabel, modelLabel, modelsForSize, shortArch, sizeLabel, sizes, sortModels } from './models.js'
 import { MODELS } from './test/mockApi.js'
 
 describe('model grouping', () => {
@@ -27,6 +27,12 @@ describe('model grouping', () => {
     expect(modelLabel(MODELS[4])).toBe('HAN, tự động (LMSPS) (v3_f6_a1)')
     expect(['HAN', 'metapath2vec', 'GAT', 'popularity'].map(familyLabel))
       .toEqual(['HAN', 'metapath2vec', 'GAT', 'Độ phổ biến'])
+  })
+
+  it('names the served models without meta-paths in the size choice, and none when none is served', () => {
+    expect(sizeLabel(MODELS, 6)).toBe('Các tập 6 meta-path, GAT và Độ phổ biến')
+    expect(sizeLabel(MODELS.filter(m => m.model !== 'popularity'), 6)).toBe('Các tập 6 meta-path và GAT')
+    expect(sizeLabel(MODELS.filter(m => m.paths.length > 0), 4)).toBe('Các tập 4 meta-path')
   })
 
   it('leaves popularity out of "similar products"', () => {

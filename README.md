@@ -27,7 +27,9 @@ npm run dev
 
 Then open http://localhost:5173. `npm install` is needed once (and after the dependencies change).
 The header says "9 mô hình đang phục vụ" (9 models served) when the API answers; if it does not, a
-red banner says how to start it.
+red banner says how to start it. For the report's version without GAT, start the API after
+`set API_ARGS=--skip-model GAT`: the app then serves 8 models and leaves GAT out of its texts, its
+model choices and the screenshots of `npm run shots`.
 
 During development the app's requests to `/api` are forwarded to the API, so the browser talks to
 one address. If the API runs on another port, copy `.env.example` to `.env.local` and set
