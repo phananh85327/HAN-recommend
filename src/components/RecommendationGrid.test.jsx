@@ -6,8 +6,8 @@ import RecommendationGrid from './RecommendationGrid.jsx'
 
 const book = product('0201924889', 'Effective C++')
 const results = [
-  { ...MODELS[3], items: items(book, product('0201633612', 'Design Patterns')) },
-  { ...MODELS[2], items: items(product('B000002UB2', 'Abbey Road', 'Music'), book) },
+  { ...MODELS[2], items: items(book, product('0201633612', 'Design Patterns')) },
+  { ...MODELS[1], items: items(product('B000002UB2', 'Abbey Road', 'Music'), book) },
 ]
 
 function show(props) {
@@ -36,7 +36,7 @@ describe('RecommendationGrid', () => {
 
   it('shows the rating and reviewers the API sends, and nothing for products without them', () => {
     const withDetails = [{
-      ...MODELS[3],
+      ...MODELS[2],
       items: items({ ...book, avg_rating: 4.5, reviewers: 30 }, product('0201633612', 'Design Patterns')),
     }]
     render(<MemoryRouter><RecommendationGrid results={withDetails} /></MemoryRouter>)
@@ -47,7 +47,7 @@ describe('RecommendationGrid', () => {
   it('shows a card\'s category path, shortened, with the full path on hover; nothing without one', () => {
     const path = ['Books', 'Subjects', 'Computers & Internet', 'Programming', 'C & C++']
     const withCategory = [{
-      ...MODELS[3],
+      ...MODELS[2],
       items: items(productWithCategory('0201924889', 'Effective C++', 'Book', path),
         productWithCategory('B000002UB2', 'Abbey Road', 'Music', null), product('0201633612', 'Design Patterns')),
     }]

@@ -18,7 +18,6 @@ const STEPS = [
     'và video, những người dùng đã nhận xét chúng và các danh mục của chúng.'],
   ['Đồ thị', 'Một đồ thị dị thể: sản phẩm nối với các sản phẩm mua kèm, người dùng nối với các sản phẩm ' +
     'họ đã nhận xét, sản phẩm nối với danh mục của nó, cùng cây danh mục.'],
-  // the GAT sentence is added only when the API serves GAT (not with --skip-model GAT)
   ['Mô hình', 'HAN và metapath2vec học trên các meta-path được chọn theo hai cách: tìm kiếm bằng LMSPS ' +
     'và thiết kế thủ công.'],
   ['Gợi ý', 'Mỗi mô hình chấm điểm mọi sản phẩm cho một người dùng và tìm các sản phẩm gần nhất với một ' +
@@ -28,10 +27,7 @@ const STEPS = [
 /** The landing page: what the app does, what it serves, a way in for a customer or a product, and
  *  the demo customers and products (config.js). Only the counts need the API. */
 export default function LandingPage() {
-  const { health, models } = useServed()
-  const gat = models.some(m => m.model === 'GAT')
-  const steps = STEPS.map(([title, text]) =>
-    [title, title === 'Mô hình' && gat ? `${text} GAT học trực tiếp trên đồ thị, không dùng meta-path.` : text])
+  const { health } = useServed()
   const navigate = useNavigate()
   const [customer, setCustomer] = useState('')
   const [query, setQuery] = useState('')
@@ -118,7 +114,7 @@ export default function LandingPage() {
 
       <h2>Cách ứng dụng hoạt động</h2>
       <ol className="steps">
-        {steps.map(([title, text]) => (
+        {STEPS.map(([title, text]) => (
           <li key={title}>
             <strong>{title}</strong>
             <span>{text}</span>

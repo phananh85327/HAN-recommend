@@ -1,8 +1,8 @@
 # HAN-recommend
 
 A React front end for the recommendation API of HAN-improve (`recommend_api.py`). It shows the
-product recommendations of HAN and metapath2vec, each trained on an automatic (LMSPS), a manual and a
-random meta-path set, and of GAT, side by side: for a customer, or as the neighbours of a product.
+product recommendations of HAN and metapath2vec, each trained on an automatic (LMSPS) and a manual
+meta-path set, side by side: for a customer, or as the neighbours of a product.
 
 The data is the rebuilt Amazon co-purchasing metadata (SNAP), split seed 1: 48,883 products and
 53,569 customers. The app holds no data of its own; everything comes from the API.
@@ -26,10 +26,8 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm install` is needed once (and after the dependencies change).
-The header says "9 mô hình đang phục vụ" (9 models served) when the API answers; if it does not, a
-red banner says how to start it. For the report's version without GAT, start the API after
-`set API_ARGS=--skip-model GAT`: the app then serves 8 models and leaves GAT out of its texts, its
-model choices and the screenshots of `npm run shots`.
+The header says "8 mô hình đang phục vụ" (8 models served) when the API answers; if it does not, a
+red banner says how to start it.
 
 During development the app's requests to `/api` are forwarded to the API, so the browser talks to
 one address. If the API runs on another port, copy `.env.example` to `.env.local` and set
@@ -47,8 +45,8 @@ one address. If the API runs on another port, copy `.env.example` to `.env.local
 | Models (`/models`, Mô hình) | The served results, with test Hit@10, NDCG@10 and validation BPR |
 
 On the customer and product pages:
-- **Models** (Mô hình): the 6-path sets plus GAT (the default), the 4-path sets plus GAT, every
-  served model, or a choice of your own.
+- **Models** (Mô hình): the 6-path sets (the default), the 4-path sets, every served model, or a
+  choice of your own.
 - **List length** (Độ dài danh sách): top 5, 10 or 20.
 - **Include products they already reviewed** (Gồm cả các sản phẩm người dùng đã nhận xét, customer
   page): by default every product the customer reviewed is left out, held-out test purchases
