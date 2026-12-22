@@ -73,10 +73,9 @@ The settings are part of the address, so a view can be bookmarked or shared, e.g
 `/users/A3FF936V6MPPDI?size=4&k=20`.
 
 How the lists are ranked: a customer's by the dot product of the customer's and the product's
-vectors, the score the models were trained on; similar products by cosine similarity. To compare HAN
-with metapath2vec, use the automatic and manual columns, which hold the same path set for both; the
-random columns are different draws, each model's median by its own validation BPR (HAN-improve,
-`review/example_recommendations.md`).
+vectors, the score the models were trained on; similar products by cosine similarity. HAN and
+metapath2vec are served on the same automatic and manual path sets, so their columns can be compared
+set by set.
 
 ## Build and test
 
