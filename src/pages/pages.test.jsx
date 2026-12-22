@@ -50,7 +50,7 @@ describe('customer page', () => {
     expect(columns.map(c => within(c).getByRole('banner').textContent)).toEqual([
       expect.stringMatching(/^HANtự động \(LMSPS\) · v3_f6_a1/),
       expect.stringMatching(/^HANthủ công · manual_6/),
-      expect.stringMatching(/^Metapath2Vecthủ công · manual_6/),
+      expect.stringMatching(/^metapath2vecthủ công · manual_6/),
       expect.stringMatching(/^GATkhông dùng meta-path/),
       expect.stringMatching(/^Độ phổ biếnkhông dùng meta-path/),
     ])

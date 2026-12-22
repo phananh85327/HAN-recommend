@@ -26,7 +26,7 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm install` is needed once (and after the dependencies change).
-The header says "13 mô hình đang phục vụ" (13 models served) when the API answers; if it does not, a
+The header says "9 mô hình đang phục vụ" (9 models served) when the API answers; if it does not, a
 red banner says how to start it.
 
 During development the app's requests to `/api` are forwarded to the API, so the browser talks to

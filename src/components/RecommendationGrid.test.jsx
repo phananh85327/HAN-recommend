@@ -21,7 +21,7 @@ describe('RecommendationGrid', () => {
     expect(columns).toHaveLength(2)
     expect(within(columns[0]).getByText('HAN')).toBeInTheDocument()
     expect(within(columns[0]).getByText(/manual_6/)).toBeInTheDocument()
-    expect(within(columns[1]).getByText('Metapath2Vec')).toBeInTheDocument()
+    expect(within(columns[1]).getByText('metapath2vec')).toBeInTheDocument()
     expect(within(columns[0]).getByText('Hit@10 thử nghiệm 0,600')).toBeInTheDocument()
     expect(within(columns[0]).getAllByRole('listitem')).toHaveLength(2)
   })

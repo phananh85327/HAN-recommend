@@ -26,7 +26,7 @@ describe('model grouping', () => {
     expect(modelLabel(MODELS[3])).toBe('HAN, thủ công (manual_6)')
     expect(modelLabel(MODELS[4])).toBe('HAN, tự động (LMSPS) (v3_f6_a1)')
     expect(['HAN', 'metapath2vec', 'GAT', 'popularity'].map(familyLabel))
-      .toEqual(['HAN', 'Metapath2Vec', 'GAT', 'Độ phổ biến'])
+      .toEqual(['HAN', 'metapath2vec', 'GAT', 'Độ phổ biến'])
   })
 
   it('leaves popularity out of "similar products"', () => {
