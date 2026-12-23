@@ -2,7 +2,7 @@
 
 A React front end for the recommendation API of HAN-improve (`recommend_api.py`). It shows the
 product recommendations of HAN and metapath2vec, each trained on an automatic (LMSPS) and a manual
-meta-path set, side by side: for a customer, or as the neighbours of a product.
+meta-path set, and of GAT, side by side: for a customer, or as the neighbours of a product.
 
 The data is the rebuilt Amazon co-purchasing metadata (SNAP), split seed 1: 48,883 products and
 53,569 customers. The app holds no data of its own; everything comes from the API.
@@ -26,8 +26,18 @@ npm run dev
 ```
 
 Then open http://localhost:5173. `npm install` is needed once (and after the dependencies change).
-The header says "8 mô hình đang phục vụ" (8 models served) when the API answers; if it does not, a
+The header says "9 mô hình đang phục vụ" (9 models served) when the API answers; if it does not, a
 red banner says how to start it.
+
+For the report's version without GAT, run this instead:
+
+```bat
+npm run dev_lite
+```
+
+The app then leaves GAT out of its lists, texts and model choices, and the header says 8 models. Both
+commands use the same running API, so there is no need to restart it. When both run at once, the
+second one takes the next free port (5174). `npm run dev` can only show GAT when the API serves it.
 
 During development the app's requests to `/api` are forwarded to the API, so the browser talks to
 one address. If the API runs on another port, copy `.env.example` to `.env.local` and set
@@ -45,8 +55,8 @@ one address. If the API runs on another port, copy `.env.example` to `.env.local
 | Models (`/models`, Mô hình) | The served results, with test Hit@10, NDCG@10 and validation BPR |
 
 On the customer and product pages:
-- **Models** (Mô hình): the 6-path sets (the default), the 4-path sets, every served model, or a
-  choice of your own.
+- **Models** (Mô hình): the 6-path sets plus GAT (the default), the 4-path sets plus GAT, every
+  served model, or a choice of your own. With `npm run dev_lite`, all of these come without GAT.
 - **List length** (Độ dài danh sách): top 5, 10 or 20.
 - **Include products they already reviewed** (Gồm cả các sản phẩm người dùng đã nhận xét, customer
   page): by default every product the customer reviewed is left out, held-out test purchases
@@ -82,10 +92,11 @@ set by set.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server on http://localhost:5173, reloading on every change |
+| `npm run dev_lite` | The same without GAT, the report's version without GAT |
 | `npm test` | Unit tests (Vitest and Testing Library, against a mocked API) |
-| `npm run build` | A static site in `dist/` |
+| `npm run build` | A static site in `dist/` (`npm run build -- --mode lite` for the version without GAT) |
 | `npm run preview` | Serves `dist/` on http://localhost:4173, with the same forwarding to the API |
-| `npm run shots -- <folder>` | Saves the report's four screenshots (Hình 4.4-4.7: the landing page, a customer, a product, the models) in `<folder>` (`scripts/shots.mjs`; the API and `npm run dev` must be running) |
+| `npm run shots -- <folder>` | Saves the report's four screenshots (Hình 4.4-4.7: the landing page, a customer, a product, the models) in `<folder>` (`scripts/shots.mjs`; the API and the app must be running, with `npm run dev_lite` for the version without GAT) |
 | `npm run covers` | Saves the landing page's covers in `public/covers/`, so it shows them without internet |
 
 To serve `dist/` from anywhere else, build it with the API's address in `VITE_API_BASE` (in
@@ -99,7 +110,7 @@ src/
   models.js         grouping and labels for the served models
   config.js         the demo customers and products (with their covers), list lengths
   selection.js      the model choice and list length, kept in the address
-  served.jsx        health and the model list, loaded once for every page
+  served.jsx        health and the model list, loaded once for every page (dev_lite leaves GAT out here)
   hooks.js          useAsync: load data when its inputs change
   components/       layout, product card, side-by-side lists, controls
   pages/            one file per page

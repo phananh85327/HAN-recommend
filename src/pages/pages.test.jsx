@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import Layout from '../components/Layout.jsx'
 import { ServedProvider } from '../served.jsx'
 import { MODELS, items, mockApi, product, productWithCategory } from '../test/mockApi.js'
@@ -39,7 +39,7 @@ const profile = [200, {
 }]
 
 describe('customer page', () => {
-  it('shows the profile and one list per 6-path model plus popularity', async () => {
+  it('shows the profile and one list per 6-path model plus GAT and popularity', async () => {
     const calls = mockApi([
       [/^\/api\/users\/A29SHMCIJG2NSO$/, () => profile],
       [/recommendations$/, perModel],
@@ -51,6 +51,7 @@ describe('customer page', () => {
       expect.stringMatching(/^HANtự động \(LMSPS\) · v3_f6_a1/),
       expect.stringMatching(/^HANthủ công · manual_6/),
       expect.stringMatching(/^metapath2vecthủ công · manual_6/),
+      expect.stringMatching(/^GATkhông dùng meta-path/),
       expect.stringMatching(/^Độ phổ biếnkhông dùng meta-path/),
     ])
     const request = calls.find(u => u.pathname.endsWith('/recommendations'))
@@ -69,8 +70,23 @@ describe('customer page', () => {
     await user.click(screen.getByLabelText(/Gồm cả các sản phẩm người dùng đã nhận xét/))
     await screen.findAllByRole('region')
     const last = calls.filter(u => u.pathname.endsWith('/recommendations')).at(-1)
-    expect(last.searchParams.get('models')).toBe('han_amazon_lp_manual_5_s1,popularity_s1')
+    expect(last.searchParams.get('models')).toBe('han_amazon_lp_manual_5_s1,gat_union_s1,popularity_s1')
     expect(last.searchParams.get('exclude_seen')).toBe('false')
+  })
+
+  it('shows no GAT with npm run dev_lite, not even from an address that asks for it', async () => {
+    vi.stubEnv('MODE', 'lite')
+    const calls = mockApi([
+      [/^\/api\/users\/A29SHMCIJG2NSO$/, () => profile],
+      [/recommendations$/, perModel],
+    ])
+    visit('/users/A29SHMCIJG2NSO?size=custom&models=gat_union_s1,han_amazon_lp_manual_6_s1')
+    expect(await screen.findAllByRole('region')).toHaveLength(1)
+    await userEvent.setup().selectOptions(screen.getByLabelText('Mô hình'), 'all')
+    expect(await screen.findAllByRole('region')).toHaveLength(MODELS.length - 1)
+    const asked = calls.filter(u => u.pathname.endsWith('/recommendations')).map(u => u.searchParams.get('models'))
+    expect(asked.join()).not.toMatch(/gat/)
+    expect(screen.queryByText(/GAT/)).not.toBeInTheDocument()
   })
 
   it('says so when the customer does not exist', async () => {

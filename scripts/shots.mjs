@@ -2,13 +2,14 @@
 // set up as the text describes them:
 //   app_home.png     Hình 4.4: the landing page ("Trang chủ")
 //   app_user.png     Hình 4.5: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1
-//                    and on M6 and metapath2vec on M6, 5 products each, with the list
-//                    "Các sản phẩm đã nhận xét" opened
+//                    and on M6, metapath2vec on M6, plus GAT when the app shows it, 5 products
+//                    each, with the list "Các sản phẩm đã nhận xét" opened
 //   app_product.png  Hình 4.6: Effective C++ (ASIN 0201924889) with the same models, 5 products
 //   app_models.png   Hình 4.7: the Models page ("Mô hình")
 //
-// First start the API (recommend_api.bat in HAN-improve, port 8000) and the app (npm run dev), and
-// check that http://localhost:5173 says "8 mô hình đang phục vụ". For the landing page's covers
+// First start the API (recommend_api.bat in HAN-improve, port 8000) and the app: npm run dev, or
+// npm run dev_lite for the report's version without GAT. Check that http://localhost:5173 says
+// "9 mô hình đang phục vụ" (8 with npm run dev_lite). For the landing page's covers
 // without internet, run `npm run covers` once beforehand. Then, in another window in this folder:
 //   npm run shots -- <folder>    writes the four PNGs to the folder, e.g. the report's Images folder
 //
@@ -32,16 +33,21 @@ if (!process.argv[2]) {
 }
 const OUT = resolve(process.argv[2])
 
-// The three models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length.
-const MODELS = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'm2v_amazon_lp_manual_6_s1']
-const VIEW = `size=custom&models=${MODELS.join(',')}&k=5`
+// The models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length. GAT is
+// left out when the app does not show it (npm run dev_lite, the report's version without GAT).
+const WANTED = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'm2v_amazon_lp_manual_6_s1', 'gat_union_s1']
 
-const SHOTS = [
-  { file: 'app_home.png', path: '/', landing: true },
-  { file: 'app_user.png', path: `/users/A29SHMCIJG2NSO?${VIEW}`, columns: MODELS.length, openLists: true },
-  { file: 'app_product.png', path: `/products/0201924889?${VIEW}`, columns: MODELS.length },
-  { file: 'app_models.png', path: '/models', table: true },
-]
+/** The four screenshots; `shown` holds the names of the models that the app shows. */
+function shots(shown) {
+  const models = WANTED.filter(name => name !== 'gat_union_s1' || shown.has(name))
+  const view = `size=custom&models=${models.join(',')}&k=5`
+  return [
+    { file: 'app_home.png', path: '/', landing: true },
+    { file: 'app_user.png', path: `/users/A29SHMCIJG2NSO?${view}`, columns: models.length, openLists: true },
+    { file: 'app_product.png', path: `/products/0201924889?${view}`, columns: models.length },
+    { file: 'app_models.png', path: '/models', table: true },
+  ]
+}
 
 // The report fits each figure into the text width (15.5 cm) and at most 0.75 of the text height
 // (about 17.8 cm), so a page taller than this many times its width gets shrunk to fit.
@@ -114,7 +120,8 @@ try {
   })
   const page = await context.newPage()
   page.setDefaultTimeout(120_000)   // the API loads a model's file on its first query
-  for (const shot of SHOTS) {
+  /** Opens the page of a screenshot and waits until it has its data. */
+  const open = async shot => {
     const url = APP_URL + shot.path
     try {
       await page.goto(url)
@@ -127,6 +134,12 @@ try {
     } catch (error) {
       throw new Error(`${shot.file}: ${error.message}\nPage: ${url}`)
     }
+  }
+  // the Models page lists what the app shows
+  await open({ file: 'the list of models', path: '/models', table: true })
+  const shown = new Set(await page.locator('main table tbody td:first-child').allInnerTexts())
+  for (const shot of shots(shown)) {
+    await open(shot)
     if (shot.openLists) {
       await page.locator('main details').evaluateAll(lists => lists.forEach(list => { list.open = true }))
     }
