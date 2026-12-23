@@ -18,8 +18,8 @@ const STEPS = [
     'và video, những người dùng đã nhận xét chúng và các danh mục của chúng.'],
   ['Đồ thị', 'Một đồ thị dị thể: sản phẩm nối với các sản phẩm mua kèm, người dùng nối với các sản phẩm ' +
     'họ đã nhận xét, sản phẩm nối với danh mục của nó, cùng cây danh mục.'],
-  ['Mô hình', 'HAN và Metapath2Vec học trên các meta-path được chọn theo ba cách: tìm kiếm bằng LMSPS, ' +
-    'thiết kế thủ công và chọn ngẫu nhiên. GAT học trực tiếp trên đồ thị, không dùng meta-path.'],
+  ['Mô hình', 'HAN và metapath2vec học trên các meta-path được chọn theo hai cách: tìm kiếm bằng LMSPS ' +
+    'và thiết kế thủ công.'],
   ['Gợi ý', 'Mỗi mô hình chấm điểm mọi sản phẩm cho một người dùng và tìm các sản phẩm gần nhất với một ' +
     'sản phẩm cho trước. Ứng dụng đặt các danh sách của chúng cạnh nhau.'],
 ]

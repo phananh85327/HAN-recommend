@@ -39,7 +39,7 @@ describe('landing page', () => {
     const stats = await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
     expect(stats).toHaveTextContent('48.883 sản phẩm')
     expect(stats).toHaveTextContent('53.569 người dùng')
-    expect(stats).toHaveTextContent('6 mô hình đang phục vụ')
+    expect(stats).toHaveTextContent('5 mô hình đang phục vụ')
     const tiles = screen.getAllByRole('link').filter(a => a.classList.contains('tile'))
     expect(tiles.map(a => a.getAttribute('href'))).toEqual(DEMO_PRODUCTS.map(p => `/products/${p.asin}`))
     expect(within(tiles[1]).getByText('Effective C++')).toBeInTheDocument()
@@ -47,6 +47,13 @@ describe('landing page', () => {
     for (const u of DEMO_USERS) {
       expect(screen.getByRole('link', { name: new RegExp(u.id) })).toHaveAttribute('href', `/users/${u.id}`)
     }
+  })
+
+  it('names the two ways of choosing meta-paths', async () => {
+    mockApi()
+    visit()
+    await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
+    expect(screen.getByText(/theo hai cách: tìm kiếm bằng LMSPS và thiết kế thủ công\./)).toBeInTheDocument()
   })
 
   it('opens a customer page from the customer ID', async () => {
