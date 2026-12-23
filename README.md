@@ -1,8 +1,9 @@
 # HAN-recommend
 
 A React front end for the recommendation API of HAN-improve (`recommend_api.py`). It shows the
-product recommendations of HAN and metapath2vec, each trained on an automatic (LMSPS) and a manual
-meta-path set, and of GAT, side by side: for a customer, or as the neighbours of a product.
+product recommendations of HAN and metapath2vec on manual meta-path sets, of HAN+LMSPS and
+metapath2vec+LMSPS on sets that LMSPS chose, and of GAT, side by side: for a customer, or as the
+neighbours of a product.
 
 The data is the rebuilt Amazon co-purchasing metadata (SNAP), split seed 1: 48,883 products and
 53,569 customers. The app holds no data of its own; everything comes from the API.
@@ -84,8 +85,8 @@ The settings are part of the address, so a view can be bookmarked or shared, e.g
 
 How the lists are ranked: a customer's by the dot product of the customer's and the product's
 vectors, the score the models were trained on; similar products by cosine similarity. HAN and
-metapath2vec are served on the same automatic and manual path sets, so their columns can be compared
-set by set.
+metapath2vec are served on the same path sets (M5 and M6, and the LMSPS set a1 with 4 and with 6
+paths), so their columns can be compared set by set.
 
 ## Build and test
 

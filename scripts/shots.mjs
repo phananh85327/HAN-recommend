@@ -1,9 +1,9 @@
 // scripts/shots.mjs -- takes the four screenshots of the report's Section 4.5 from the running app,
 // set up as the text describes them:
 //   app_home.png     Hình 4.4: the landing page ("Trang chủ")
-//   app_user.png     Hình 4.5: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN on a1
-//                    and on M6, metapath2vec on M6, plus GAT when the app shows it, 5 products
-//                    each, with the list "Các sản phẩm đã nhận xét" opened
+//   app_user.png     Hình 4.5: the C++/Windows programmer (customer A29SHMCIJG2NSO) with HAN and
+//                    HAN+LMSPS, metapath2vec and metapath2vec+LMSPS at 6 paths (M6 and a1), plus GAT
+//                    when the app shows it, 5 products each, with "Các sản phẩm đã nhận xét" opened
 //   app_product.png  Hình 4.6: Effective C++ (ASIN 0201924889) with the same models, 5 products
 //   app_models.png   Hình 4.7: the Models page ("Mô hình")
 //
@@ -35,7 +35,8 @@ const OUT = resolve(process.argv[2])
 
 // The models of Hình 4.5 and 4.6 (the API's names for the result files) and the list length. GAT is
 // left out when the app does not show it (npm run dev_lite, the report's version without GAT).
-const WANTED = ['han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_6_s1', 'm2v_amazon_lp_manual_6_s1', 'gat_union_s1']
+const WANTED = ['han_amazon_lp_manual_6_s1', 'han_amazon_lp_v3_f6_a1_s1', 'm2v_amazon_lp_manual_6_s1',
+  'm2v_amazon_lp_v3_f6_a1_s1', 'gat_union_s1']
 
 /** The four screenshots; `shown` holds the names of the models that the app shows. */
 function shots(shown) {

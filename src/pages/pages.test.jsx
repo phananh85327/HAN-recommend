@@ -48,9 +48,10 @@ describe('customer page', () => {
     expect(await screen.findByText(/Đã nhận xét/)).toHaveTextContent('Đã nhận xét 1 sản phẩm (1 sách)')
     const columns = await screen.findAllByRole('region')
     expect(columns.map(c => within(c).getByRole('banner').textContent)).toEqual([
-      expect.stringMatching(/^HANtự động \(LMSPS\) · v3_f6_a1/),
-      expect.stringMatching(/^HANthủ công · manual_6/),
-      expect.stringMatching(/^metapath2vecthủ công · manual_6/),
+      expect.stringMatching(/^HANtập M6, 6 meta-path/),
+      expect.stringMatching(/^HAN\+LMSPStập a1, 6 meta-path/),
+      expect.stringMatching(/^metapath2vectập M6, 6 meta-path/),
+      expect.stringMatching(/^metapath2vec\+LMSPStập a1, 6 meta-path/),
       expect.stringMatching(/^GATkhông dùng meta-path/),
       expect.stringMatching(/^Độ phổ biếnkhông dùng meta-path/),
     ])

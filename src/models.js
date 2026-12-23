@@ -1,21 +1,19 @@
-// Grouping and labels for the models the API serves (GET /api/models). The default served list is
-// HAN and metapath2vec on one automatic and one manual path set at 6 and at 4 paths, plus GAT;
-// grouping by the number of paths gives the lists of recommend_6path.bat and recommend_4path.bat in
-// HAN-improve without their random draws, which the report no longer uses. Random sets and
-// popularity still get their labels when the API is started with them.
+// Names and grouping for the models the API serves (GET /api/models), as the report writes them: HAN
+// and metapath2vec use a manual path set, HAN+LMSPS and metapath2vec+LMSPS one that LMSPS chose, GAT
+// none. The default served list has these four at 4 and at 6 paths (M5 and M6, a1 of each size), plus
+// GAT. Random sets and popularity still get their labels when the API is started with them.
 
 const FAMILY_ORDER = { HAN: 0, metapath2vec: 1, GAT: 2, popularity: 3 }
-const KIND_ORDER = { 'automatic (LMSPS)': 0, manual: 1, random: 2, other: 3, none: 4 }
-// Labels in Vietnamese, as in the report; the API's own values (above) stay as they are.
+const LMSPS = 'automatic (LMSPS)'
+const KIND_ORDER = { manual: 0, [LMSPS]: 1, random: 2, other: 3, none: 4 }
 const FAMILY_LABEL = { popularity: 'Độ phổ biến' }
-const KIND_LABEL = {
-  'automatic (LMSPS)': 'tự động (LMSPS)', manual: 'thủ công', random: 'chọn ngẫu nhiên', other: 'khác',
-  none: 'không dùng meta-path',
-}
 
+/** The report's order: HAN, metapath2vec, GAT; within a model by the number of paths, and at each size
+ *  the manual set before the one of LMSPS. */
 export function sortModels(models) {
   return [...models].sort((a, b) =>
     (FAMILY_ORDER[a.model] ?? 9) - (FAMILY_ORDER[b.model] ?? 9) ||
+    a.paths.length - b.paths.length ||
     (KIND_ORDER[a.kind] ?? 9) - (KIND_ORDER[b.kind] ?? 9) ||
     a.name.localeCompare(b.name))
 }
@@ -41,24 +39,30 @@ export function sizeLabel(models, n) {
   return `${base}, ${extras.slice(0, -1).join(', ')} và ${extras[extras.length - 1]}`
 }
 
-/** "amazon_lp_v3_f6_a1" -> "v3_f6_a1"; "" for models without a path set. */
-export function shortArch(arch) {
-  return !arch || arch === '-' ? '' : arch.replace(/^amazon_lp_/, '')
+/** A path set's name in the report: "amazon_lp_manual_6" -> "M6", "amazon_lp_v3_f6_a1" -> "a1". */
+export function setName(arch) {
+  const short = arch.replace(/^amazon_lp_/, '')
+  return short.replace(/^manual_(\d+)$/, 'M$1').replace(/^v3_f\d+_(\w+)$/, '$1').replace(/^rand\d+_(\w+)$/, 'ngẫu nhiên $1')
 }
 
-/** The model's name as the report writes it: HAN, metapath2vec, GAT. */
+/** The path set with its size, "a1, 6 meta-path", or that the model uses none. */
+export function setLabel(m) {
+  return m.paths.length ? `${setName(m.arch)}, ${m.paths.length} meta-path` : 'không dùng meta-path'
+}
+
+/** The name of a model family: HAN, metapath2vec, GAT. */
 export function familyLabel(model) {
   return FAMILY_LABEL[model] ?? model
 }
 
-export function kindLabel(kind) {
-  return KIND_LABEL[kind] ?? kind
+/** The model's name in the report: "HAN" on a manual set, "HAN+LMSPS" on a set that LMSPS chose. */
+export function modelName(m) {
+  return familyLabel(m.model) + (m.kind === LMSPS ? '+LMSPS' : '')
 }
 
-/** One line naming a model, e.g. "HAN, thủ công (manual_6)". */
+/** One line naming a served result, e.g. "HAN+LMSPS (a1, 6 meta-path)". */
 export function modelLabel(m) {
-  const arch = shortArch(m.arch)
-  return `${familyLabel(m.model)}, ${kindLabel(m.kind)}${arch ? ` (${arch})` : ''}`
+  return `${modelName(m)} (${setLabel(m)})`
 }
 
 /** Popularity's product embedding is a single number, so the API refuses "similar products" for it. */

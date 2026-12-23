@@ -1,16 +1,12 @@
 import { decimal } from '../format.js'
-import { familyLabel, kindLabel, shortArch } from '../models.js'
+import { modelLabel, modelName, setLabel } from '../models.js'
 import ProductCard from './ProductCard.jsx'
 
 function ColumnHeader({ result }) {
-  const arch = shortArch(result.arch)
   return (
     <header className="column-head">
-      <div className="family">{familyLabel(result.model)}</div>
-      <div className="kind">
-        {kindLabel(result.kind)}
-        {arch && <span className="arch"> · {arch}</span>}
-      </div>
+      <div className="family">{modelName(result)}</div>
+      <div className="kind">{result.paths.length > 0 && 'tập '}{setLabel(result)}</div>
       {typeof result.test_hit10 === 'number' && (
         <div className="metric" title="Hit@10 thử nghiệm của lần chạy này: sản phẩm đúng được xếp hạng so với 99 mẫu âm">
           Hit@10 thử nghiệm {decimal(result.test_hit10, 3)}
@@ -29,7 +25,7 @@ export default function RecommendationGrid({ results, reviewed, scoreLabel }) {
   return (
     <div className="grid">
       {results.map(result => (
-        <section key={result.name} className="column" aria-label={`${familyLabel(result.model)}, ${kindLabel(result.kind)}`}>
+        <section key={result.name} className="column" aria-label={modelLabel(result)}>
           <ColumnHeader result={result} />
           {result.items.length === 0 ? (
             <p className="muted">Không có sản phẩm nào.</p>

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { canFindSimilar, familyLabel, modelLabel, modelsForSize, shortArch, sizeLabel, sizes, sortModels } from './models.js'
+import {
+  canFindSimilar, familyLabel, modelLabel, modelName, modelsForSize, setLabel, setName, sizeLabel, sizes, sortModels,
+} from './models.js'
 import { MODELS } from './test/mockApi.js'
 
 describe('model grouping', () => {
-  it('orders HAN, metapath2vec, GAT, popularity, and automatic, manual, random within a model', () => {
+  it('orders HAN, metapath2vec, GAT, popularity, then by size, and manual before LMSPS at each size', () => {
     expect(sortModels(MODELS).map(m => m.name)).toEqual([
-      'han_amazon_lp_v3_f6_a1_s1', 'han_amazon_lp_manual_5_s1', 'han_amazon_lp_manual_6_s1',
-      'm2v_amazon_lp_manual_6_s1', 'gat_union_s1', 'popularity_s1',
+      'han_amazon_lp_manual_5_s1', 'han_amazon_lp_manual_6_s1', 'han_amazon_lp_v3_f6_a1_s1',
+      'm2v_amazon_lp_manual_6_s1', 'm2v_amazon_lp_v3_f6_a1_s1', 'gat_union_s1', 'popularity_s1',
     ])
   })
 
@@ -16,15 +18,18 @@ describe('model grouping', () => {
 
   it('puts the models without meta-paths into every size', () => {
     expect(modelsForSize(MODELS, 4).map(m => m.name)).toEqual(['han_amazon_lp_manual_5_s1', 'gat_union_s1', 'popularity_s1'])
-    expect(modelsForSize(MODELS, 6)).toHaveLength(5)
+    expect(modelsForSize(MODELS, 6)).toHaveLength(6)
   })
 
   it('labels models', () => {
-    expect(shortArch('amazon_lp_v3_f6_a1')).toBe('v3_f6_a1')
-    expect(shortArch('-')).toBe('')
-    expect(modelLabel(MODELS[0])).toBe('GAT, không dùng meta-path')
-    expect(modelLabel(MODELS[3])).toBe('HAN, thủ công (manual_6)')
-    expect(modelLabel(MODELS[4])).toBe('HAN, tự động (LMSPS) (v3_f6_a1)')
+    expect(['amazon_lp_manual_6', 'amazon_lp_v3_f4_c', 'amazon_lp_v3_f6_a1', 'amazon_lp_rand6_d3'].map(setName))
+      .toEqual(['M6', 'c', 'a1', 'ngẫu nhiên d3'])
+    const [gat, , m2v, han, hanLmsps, m2vLmsps] = MODELS
+    expect([han, hanLmsps, m2v, m2vLmsps, gat].map(modelName))
+      .toEqual(['HAN', 'HAN+LMSPS', 'metapath2vec', 'metapath2vec+LMSPS', 'GAT'])
+    expect(modelLabel(han)).toBe('HAN (M6, 6 meta-path)')
+    expect(modelLabel(hanLmsps)).toBe('HAN+LMSPS (a1, 6 meta-path)')
+    expect(setLabel(gat)).toBe('không dùng meta-path')
     expect(['HAN', 'metapath2vec', 'GAT', 'popularity'].map(familyLabel))
       .toEqual(['HAN', 'metapath2vec', 'GAT', 'Độ phổ biến'])
   })

@@ -1,6 +1,6 @@
 import { ErrorBox, Loading } from '../components/Status.jsx'
 import { decimal } from '../format.js'
-import { familyLabel, kindLabel, shortArch } from '../models.js'
+import { modelName, setLabel } from '../models.js'
 import { useServed } from '../served.jsx'
 
 const num = (value, digits) => (typeof value === 'number' ? decimal(value, digits) : '-')
@@ -11,7 +11,8 @@ export default function ModelsPage() {
     <div>
       <h1>Mô hình</h1>
       <p className="hint">
-        Các kết quả mà dịch vụ đang phục vụ. Hit@10 và NDCG@10 thử nghiệm xếp hạng mỗi cạnh thử nghiệm so
+        Các kết quả mà dịch vụ đang phục vụ. HAN và metapath2vec dùng các tập meta-path thủ công, còn
+        HAN+LMSPS và metapath2vec+LMSPS dùng các tập do LMSPS chọn. Hit@10 và NDCG@10 thử nghiệm xếp hạng mỗi cạnh thử nghiệm so
         với 99 mẫu âm. BPR xác thực là hàm mất mát trên tập xác thực, dùng để chọn giữa các lần chạy (càng
         nhỏ càng tốt).
       </p>
@@ -29,8 +30,8 @@ export default function ModelsPage() {
             {models.map(m => (
               <tr key={m.name}>
                 <td className="mono">{m.name}</td>
-                <td>{familyLabel(m.model)}</td>
-                <td>{kindLabel(m.kind)}{shortArch(m.arch) && ` (${shortArch(m.arch)})`}</td>
+                <td>{modelName(m)}</td>
+                <td>{setLabel(m)}</td>
                 <td className="mono">{m.paths.join(' ') || '-'}</td>
                 <td className="num">{num(m.test_hit10, 3)}</td>
                 <td className="num">{num(m.test_ndcg10, 3)}</td>

@@ -39,7 +39,7 @@ describe('landing page', () => {
     const stats = await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
     expect(stats).toHaveTextContent('48.883 sản phẩm')
     expect(stats).toHaveTextContent('53.569 người dùng')
-    expect(stats).toHaveTextContent('6 mô hình đang phục vụ')
+    expect(stats).toHaveTextContent('7 mô hình đang phục vụ')
     const tiles = screen.getAllByRole('link').filter(a => a.classList.contains('tile'))
     expect(tiles.map(a => a.getAttribute('href'))).toEqual(DEMO_PRODUCTS.map(p => `/products/${p.asin}`))
     expect(within(tiles[1]).getByText('Effective C++')).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('landing page', () => {
     visit()
     const stats = await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
     expect(stats).toHaveTextContent(`${withoutGat.length} mô hình đang phục vụ`)
-    expect(screen.getByText(/theo hai cách: tìm kiếm bằng LMSPS/)).toBeInTheDocument()
+    expect(screen.getByText(/HAN\+LMSPS và metapath2vec\+LMSPS học trên các tập do LMSPS chọn/)).toBeInTheDocument()
     expect(screen.queryByText(/GAT/)).not.toBeInTheDocument()
   })
 
@@ -73,7 +73,7 @@ describe('landing page', () => {
     visit()
     const stats = await screen.findByRole('list', { name: 'Quy mô của dịch vụ' })
     expect(stats).toHaveTextContent(`${MODELS.length - 1} mô hình đang phục vụ`)
-    expect(screen.getByText(/theo hai cách: tìm kiếm bằng LMSPS/)).toBeInTheDocument()
+    expect(screen.getByText(/HAN\+LMSPS và metapath2vec\+LMSPS học trên các tập do LMSPS chọn/)).toBeInTheDocument()
     expect(screen.queryByText(/GAT/)).not.toBeInTheDocument()
   })
 

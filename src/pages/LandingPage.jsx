@@ -19,8 +19,8 @@ const STEPS = [
   ['Đồ thị', 'Một đồ thị dị thể: sản phẩm nối với các sản phẩm mua kèm, người dùng nối với các sản phẩm ' +
     'họ đã nhận xét, sản phẩm nối với danh mục của nó, cùng cây danh mục.'],
   // the GAT sentence is added only when the app shows GAT (not with `npm run dev_lite`)
-  ['Mô hình', 'HAN và metapath2vec học trên các meta-path được chọn theo hai cách: tìm kiếm bằng LMSPS ' +
-    'và thiết kế thủ công.'],
+  ['Mô hình', 'HAN và metapath2vec học trên các tập meta-path thủ công, còn HAN+LMSPS và ' +
+    'metapath2vec+LMSPS học trên các tập do LMSPS chọn.'],
   ['Gợi ý', 'Mỗi mô hình chấm điểm mọi sản phẩm cho một người dùng và tìm các sản phẩm gần nhất với một ' +
     'sản phẩm cho trước. Ứng dụng đặt các danh sách của chúng cạnh nhau.'],
 ]

@@ -11,6 +11,7 @@ export const MODELS = [
   info('m2v_amazon_lp_manual_6_s1', 'metapath2vec', 'manual', 'amazon_lp_manual_6', ['PP', 'PUP', 'PCP', 'PPUP', 'PPP', 'PCCCP']),
   info('han_amazon_lp_manual_6_s1', 'HAN', 'manual', 'amazon_lp_manual_6', ['PP', 'PUP', 'PCP', 'PPUP', 'PPP', 'PCCCP']),
   info('han_amazon_lp_v3_f6_a1_s1', 'HAN', 'automatic (LMSPS)', 'amazon_lp_v3_f6_a1', ['PCCP', 'PCCPP', 'PPCCPP', 'PPUP', 'PUPPUP', 'PUPUP']),
+  info('m2v_amazon_lp_v3_f6_a1_s1', 'metapath2vec', 'automatic (LMSPS)', 'amazon_lp_v3_f6_a1', ['PCCP', 'PCCPP', 'PPCCPP', 'PPUP', 'PUPPUP', 'PUPUP']),
   info('popularity_s1', 'popularity', 'none', '-', []),
 ]
 
