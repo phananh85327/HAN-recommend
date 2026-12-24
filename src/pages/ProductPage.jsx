@@ -6,6 +6,10 @@ import ModelControls from '../components/ModelControls.jsx'
 import RecommendationGrid from '../components/RecommendationGrid.jsx'
 import { ErrorBox, Loading } from '../components/Status.jsx'
 import { categoryPath, count, decimal } from '../format.js'
+import { useAsync } from '../hooks.js'
+import { canFindSimilar } from '../models.js'
+import { useSelection } from '../selection.js'
+import { useServed } from '../served.jsx'
 
 const FIRST_PATHS = 10
 
@@ -22,19 +26,15 @@ function Categories({ paths }) {
         {shown.map((path, i) => <li key={i}>{categoryPath(path)}</li>)}
       </ul>
       {!all && paths.length > FIRST_PATHS && (
-        <button type="button" onClick={() => setAll(true)}>Hiện cả {paths.length} chuỗi</button>
+        <button type="button" onClick={() => setAll(true)}>Hiện cả {paths.length} chuỗi danh mục</button>
       )}
     </div>
   )
 }
-import { useAsync } from '../hooks.js'
-import { canFindSimilar } from '../models.js'
-import { useSelection } from '../selection.js'
-import { useServed } from '../served.jsx'
 
 export default function ProductPage() {
   const { asin } = useParams()
-  const { models } = useServed()
+  const { models, loading } = useServed()
   const usable = models.filter(canFindSimilar)
   const selection = useSelection(usable)
   const names = selection.selected.map(m => m.name)
@@ -61,7 +61,7 @@ export default function ProductPage() {
             <p className="meta">
               <GroupBadge group={info.data.product.group} />
               <span className="asin">ASIN {info.data.product.asin}</span>
-              <span>{count(info.data.product.reviewers ?? info.data.reviewers)} người dùng đã nhận xét trong dữ liệu</span>
+              <span>{count(info.data.product.reviewers ?? info.data.reviewers)} người dùng đã nhận xét tích cực trong dữ liệu</span>
               {typeof info.data.product.avg_rating === 'number' && (
                 <span>★ {decimal(info.data.product.avg_rating, 1)} điểm đánh giá trung bình</span>
               )}
@@ -81,7 +81,9 @@ export default function ProductPage() {
           <h2>Sản phẩm tương tự</h2>
           <ModelControls selection={selection} models={usable} />
           <p className="hint">Các sản phẩm có vectơ cùng hướng nhất với vectơ của sản phẩm này (độ tương tự cosin).</p>
-          {names.length === 0 ? (
+          {loading ? (
+            <Loading what="Đang tải danh sách mô hình" />
+          ) : names.length === 0 ? (
             <p className="muted">Chưa chọn mô hình nào.</p>
           ) : similar.loading ? (
             <Loading what="Đang tìm sản phẩm tương tự" />

@@ -27,7 +27,7 @@ export function items(...products) {
   return products.map((p, i) => ({ rank: i + 1, ...p, score: 1 - i / 10 }))
 }
 
-/** Replaces fetch with a router over `routes` ([regex on the path, (url, match) => [status, body]]),
+/** Replaces fetch with a router over `routes` ([regex on the path, (url, match) => [status, body] or a promise of it]),
  *  answering /api/health and /api/models from MODELS unless a route says otherwise. Returns the
  *  URLs fetched. */
 export function mockApi(routes = []) {
@@ -43,7 +43,7 @@ export function mockApi(routes = []) {
     for (const [pattern, handler] of all) {
       const match = url.pathname.match(pattern)
       if (match) {
-        const [status, body] = handler(url, match)
+        const [status, body] = await handler(url, match)
         return { ok: status >= 200 && status < 300, status, json: async () => body }
       }
     }

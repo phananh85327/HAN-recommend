@@ -8,8 +8,8 @@ function ColumnHeader({ result }) {
       <div className="family">{modelName(result)}</div>
       <div className="kind">{result.paths.length > 0 && 'tập '}{setLabel(result)}</div>
       {typeof result.test_hit10 === 'number' && (
-        <div className="metric" title="Hit@10 thử nghiệm của lần chạy này: sản phẩm đúng được xếp hạng so với 99 mẫu âm">
-          Hit@10 thử nghiệm {decimal(result.test_hit10, 3)}
+        <div className="metric" title="Hit@10 lấy mẫu của lần chạy này trên tập thử nghiệm: sản phẩm đúng được xếp hạng so với 99 mẫu âm">
+          Hit@10 lấy mẫu {decimal(result.test_hit10, 3)}
         </div>
       )}
     </header>

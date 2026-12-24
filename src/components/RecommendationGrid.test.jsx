@@ -22,7 +22,7 @@ describe('RecommendationGrid', () => {
     expect(within(columns[0]).getByText('HAN')).toBeInTheDocument()
     expect(within(columns[0]).getByText('tập M6, 6 meta-path')).toBeInTheDocument()
     expect(within(columns[1]).getByText('metapath2vec')).toBeInTheDocument()
-    expect(within(columns[0]).getByText('Hit@10 thử nghiệm 0,600')).toBeInTheDocument()
+    expect(within(columns[0]).getByText('Hit@10 lấy mẫu 0,600')).toBeInTheDocument()
     expect(within(columns[0]).getAllByRole('listitem')).toHaveLength(2)
   })
 

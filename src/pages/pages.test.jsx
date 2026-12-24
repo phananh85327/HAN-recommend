@@ -8,6 +8,7 @@ import { MODELS, items, mockApi, product, productWithCategory } from '../test/mo
 import ProductPage from './ProductPage.jsx'
 import ProductsPage from './ProductsPage.jsx'
 import UserPage from './UserPage.jsx'
+import UsersPage from './UsersPage.jsx'
 
 function visit(path) {
   return render(
@@ -15,6 +16,7 @@ function visit(path) {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route element={<Layout />}>
+            <Route path="users" element={<UsersPage />} />
             <Route path="users/:id" element={<UserPage />} />
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/:asin" element={<ProductPage />} />
@@ -45,7 +47,7 @@ describe('customer page', () => {
       [/recommendations$/, perModel],
     ])
     visit('/users/A29SHMCIJG2NSO')
-    expect(await screen.findByText(/Đã nhận xét/)).toHaveTextContent('Đã nhận xét 1 sản phẩm (1 sách)')
+    expect(await screen.findByText(/Đã nhận xét/)).toHaveTextContent('Đã nhận xét tích cực 1 sản phẩm (1 sách)')
     const columns = await screen.findAllByRole('region')
     expect(columns.map(c => within(c).getByRole('banner').textContent)).toEqual([
       expect.stringMatching(/^HANtập M6, 6 meta-path/),
@@ -96,6 +98,65 @@ describe('customer page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy người dùng NOBODY.')
     expect(screen.queryByText('Danh sách gợi ý')).not.toBeInTheDocument()
   })
+
+  it('does not say that no model is chosen while the model list is still loading', async () => {
+    let answer
+    mockApi([
+      [/^\/api\/models$/, () => new Promise(resolve => { answer = () => resolve([200, { models: MODELS }]) })],
+      [/^\/api\/users\/A29SHMCIJG2NSO$/, () => profile],
+      [/recommendations$/, perModel],
+    ])
+    visit('/users/A29SHMCIJG2NSO')
+    expect(await screen.findByText('Đang tải danh sách mô hình…')).toBeInTheDocument()
+    expect(screen.queryByText('Chưa chọn mô hình nào.')).not.toBeInTheDocument()
+    answer()
+    expect((await screen.findAllByRole('region')).length).toBeGreaterThan(0)
+  })
+
+  it('loads the page again, not only the model list, when "Thử lại" is pressed', async () => {
+    let up = false
+    const whenUp = answer => (...args) => (up ? answer(...args) : [502, null])
+    mockApi([
+      [/^\/api\/health$/, whenUp(() => [200, { status: 'ok', models: MODELS.length, products: 48883, users: 53569 }])],
+      [/^\/api\/users\/A29SHMCIJG2NSO$/, whenUp(() => profile)],
+      [/recommendations$/, whenUp(perModel)],
+    ])
+    visit('/users/A29SHMCIJG2NSO')
+    expect(await screen.findAllByRole('alert')).toHaveLength(2) // the banner and the page's own message
+    up = true
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect((await screen.findAllByRole('region')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('customers page', () => {
+  const sample = url => {
+    const [min, max] = ['min_reviewed', 'max_reviewed'].map(key => Number(url.searchParams.get(key)))
+    return [200, min > max ? { matching: 0, users: [] }
+      : { matching: 33712, users: [{ id: 'A29SHMCIJG2NSO', index: 32855, reviewed: 9 }] }]
+  }
+
+  it('draws a sample from the range as it was typed', async () => {
+    const calls = mockApi([[/^\/api\/users$/, sample]])
+    visit('/users')
+    const user = userEvent.setup()
+    const min = await screen.findByLabelText('Đã nhận xét ít nhất')
+    await user.type(min, '{Backspace}') // the field may stay empty while the viewer types
+    expect(min.value).toBe('')
+    await user.type(min, '10')
+    expect(min.value).toBe('10')
+    await user.click(screen.getByRole('button', { name: 'Hiện' }))
+    expect(await screen.findByText('33.712 người dùng đã nhận xét từ 10 đến 20 sản phẩm.')).toBeInTheDocument()
+    expect(calls.at(-1).searchParams.get('min_reviewed')).toBe('10')
+  })
+
+  it('says so when nobody is in the range, without an empty table', async () => {
+    mockApi([[/^\/api\/users$/, sample]])
+    visit('/users?min=20&max=6')
+    expect(await screen.findByText('Không có người dùng nào đã nhận xét từ 20 đến 6 sản phẩm.')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
 })
 
 describe('product pages', () => {
@@ -107,7 +168,7 @@ describe('product pages', () => {
     ])
     visit('/products/0201924889')
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Effective C++')
-    expect(screen.getByText('30 người dùng đã nhận xét trong dữ liệu')).toBeInTheDocument()
+    expect(screen.getByText('30 người dùng đã nhận xét tích cực trong dữ liệu')).toBeInTheDocument()
     expect(screen.getByText('★ 4,5 điểm đánh giá trung bình')).toBeInTheDocument()
     expect(screen.getByText('Thứ hạng bán chạy 1.309')).toBeInTheDocument()
     await screen.findAllByRole('region')
@@ -127,7 +188,7 @@ describe('product pages', () => {
     expect(screen.getByText('Books › Subjects › Shelf 1')).toBeInTheDocument()
     expect(screen.getByText('Books › Subjects › Shelf 10')).toBeInTheDocument()
     expect(screen.queryByText('Books › Subjects › Shelf 11')).not.toBeInTheDocument()
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Hiện cả 12 chuỗi' }))
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Hiện cả 12 chuỗi danh mục' }))
     expect(screen.getByText('Books › Subjects › Shelf 12')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Hiện cả/ })).not.toBeInTheDocument()
   })
@@ -150,6 +211,20 @@ describe('product pages', () => {
     await user.click(screen.getByRole('button', { name: 'Tìm' }))
     expect(await screen.findByRole('link', { name: 'Effective C++' })).toHaveAttribute('href', '/products/0201924889')
     expect(calls.find(u => u.pathname === '/api/products').searchParams.get('q')).toBe('effective c++')
+  })
+
+  it('says when more products match than the page shows', async () => {
+    const matching = n => Array.from({ length: n }, (_, i) => product(`B${i}`, `Album ${i + 1}`, 'Music'))
+    mockApi([[/^\/api\/products$/, url => [200, {
+      products: matching(url.searchParams.get('q') === 'album' ? 300 : 50).slice(0, Number(url.searchParams.get('limit'))),
+    }]]])
+    const { unmount } = visit('/products?q=album')
+    expect(await screen.findByText(/Có hơn 50 sản phẩm khớp/)).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Album/ })).toHaveLength(50)
+    unmount()
+    visit('/products?q=exactly')
+    expect(await screen.findAllByRole('link', { name: /^Album/ })).toHaveLength(50)
+    expect(screen.queryByText(/Có hơn 50 sản phẩm khớp/)).not.toBeInTheDocument()
   })
 
   it('shows a banner when the API is down', async () => {

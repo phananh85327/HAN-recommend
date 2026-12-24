@@ -14,8 +14,8 @@ function splitTitle(title) {
 }
 
 const STEPS = [
-  ['Dữ liệu', 'Dữ liệu sản phẩm Amazon-Meta (SNAP, 2006) đã được làm sạch và dựng lại: sách, nhạc, DVD ' +
-    'và video, những người dùng đã nhận xét chúng và các danh mục của chúng.'],
+  ['Dữ liệu', 'Dữ liệu sản phẩm Amazon-Meta (SNAP, 2006) đã được làm sạch và dựng lại, gồm sách, nhạc, DVD, ' +
+    'video, các nhận xét tích cực của người dùng và các danh mục.'],
   ['Đồ thị', 'Một đồ thị dị thể: sản phẩm nối với các sản phẩm mua kèm, người dùng nối với các sản phẩm ' +
     'họ đã nhận xét, sản phẩm nối với danh mục của nó, cùng cây danh mục.'],
   // the GAT sentence is added only when the app shows GAT (not with `npm run dev_lite`)

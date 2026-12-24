@@ -27,8 +27,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        Dữ liệu Amazon-Meta (SNAP) đã được làm sạch và dựng lại, phép chia với seed 1. Các mô hình do{' '}
-        <code>recommend_api.py</code> của HAN-improve phục vụ.
+        Dữ liệu Amazon-Meta (SNAP) đã được làm sạch và dựng lại, phép chia với seed 1. Ứng dụng chỉ tính các
+        nhận xét tích cực (từ 4 sao trở lên). Các mô hình do <code>recommend_api.py</code> của HAN-improve phục vụ.
       </footer>
     </div>
   )

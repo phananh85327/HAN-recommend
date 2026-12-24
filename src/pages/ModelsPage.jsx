@@ -12,9 +12,9 @@ export default function ModelsPage() {
       <h1>Mô hình</h1>
       <p className="hint">
         Các kết quả mà dịch vụ đang phục vụ. HAN và metapath2vec dùng các tập meta-path thủ công, còn
-        HAN+LMSPS và metapath2vec+LMSPS dùng các tập do LMSPS chọn. Hit@10 và NDCG@10 thử nghiệm xếp hạng mỗi cạnh thử nghiệm so
-        với 99 mẫu âm. BPR xác thực là hàm mất mát trên tập xác thực, dùng để chọn giữa các lần chạy (càng
-        nhỏ càng tốt).
+        HAN+LMSPS và metapath2vec+LMSPS dùng các tập do LMSPS chọn. Hit@10 và NDCG@10 lấy mẫu xếp hạng mỗi
+        cạnh thử nghiệm so với 99 mẫu âm. BPR xác thực là hàm mất mát trên tập xác thực, dùng để chọn giữa
+        các lần chạy (càng nhỏ càng tốt).
       </p>
       {loading && <Loading />}
       {error && <ErrorBox error={error} />}
@@ -23,7 +23,7 @@ export default function ModelsPage() {
           <thead>
             <tr>
               <th>Kết quả</th><th>Mô hình</th><th>Tập meta-path</th><th>Các meta-path</th>
-              <th className="num">Hit@10 thử nghiệm</th><th className="num">NDCG@10 thử nghiệm</th><th className="num">BPR xác thực</th>
+              <th className="num">Hit@10 lấy mẫu</th><th className="num">NDCG@10 lấy mẫu</th><th className="num">BPR xác thực</th>
             </tr>
           </thead>
           <tbody>

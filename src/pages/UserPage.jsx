@@ -17,7 +17,7 @@ function Profile({ data }) {
   return (
     <section className="panel">
       <p>
-        Đã nhận xét <strong>{data.user.reviewed}</strong> sản phẩm ({mix}). Chỉ số người dùng {data.user.index}.
+        Đã nhận xét tích cực <strong>{data.user.reviewed}</strong> sản phẩm ({mix}). Chỉ số người dùng {data.user.index}.
       </p>
       <details>
         <summary>Các sản phẩm đã nhận xét</summary>
@@ -36,7 +36,7 @@ function Profile({ data }) {
 
 export default function UserPage() {
   const { id } = useParams()
-  const { models } = useServed()
+  const { models, loading } = useServed()
   const selection = useSelection(models)
   const showSeen = selection.param('seen') === 'show'
   const names = selection.selected.map(m => m.name)
@@ -74,7 +74,9 @@ export default function UserPage() {
               ? 'Các sản phẩm người dùng đã nhận xét được đánh dấu "đã nhận xét". Chúng gồm cả các sản phẩm được giữ lại để thử nghiệm, nên một mô hình hiểu người dùng sẽ xếp vài sản phẩm trong số đó gần đầu danh sách.'
               : 'Mọi sản phẩm người dùng đã nhận xét đều bị loại khỏi danh sách, kể cả các sản phẩm được giữ lại để thử nghiệm. Nhờ vậy danh sách cho thấy mỗi mô hình sẽ gợi ý gì tiếp theo.'}
           </p>
-          {names.length === 0 ? (
+          {loading ? (
+            <Loading what="Đang tải danh sách mô hình" />
+          ) : names.length === 0 ? (
             <p className="muted">Chưa chọn mô hình nào.</p>
           ) : recs.loading ? (
             <Loading what="Đang xếp hạng sản phẩm" />

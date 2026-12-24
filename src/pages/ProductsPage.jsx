@@ -9,12 +9,14 @@ import { DEMO_PRODUCTS } from '../config.js'
 import { DETAILS_TITLE, productDetails } from '../format.js'
 import { useAsync } from '../hooks.js'
 
+const SHOWN = 50
+
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') || ''
   const [text, setText] = useState(q)
   useEffect(() => setText(q), [q])
-  const results = useAsync(() => (q ? api.searchProducts(q) : Promise.resolve(null)), [q])
+  const results = useAsync(() => (q ? api.searchProducts(q, SHOWN + 1) : Promise.resolve(null)), [q])
 
   function search(e) {
     e.preventDefault()
@@ -38,17 +40,25 @@ export default function ProductsPage() {
         results.data.products.length === 0 ? (
           <p className="muted">Không có sản phẩm nào khớp với “{q}”.</p>
         ) : (
-          <ul className="plain results">
-            {results.data.products.map(p => (
-              <li key={p.asin}>
-                <GroupBadge group={p.group} />{' '}
-                <Link to={`/products/${encodeURIComponent(p.asin)}`}>{p.title || p.asin}</Link>{' '}
-                <span className="asin">{p.asin}</span>
-                {productDetails(p) && <span className="details" title={DETAILS_TITLE}> · {productDetails(p)}</span>}
-                <CategoryLine path={p.category} as="span" prefix=" · " />
-              </li>
-            ))}
-          </ul>
+          <>
+            {results.data.products.length > SHOWN && (
+              <p className="muted">
+                Có hơn {SHOWN} sản phẩm khớp nên trang chỉ hiện {SHOWN} sản phẩm đầu tiên. Hãy thêm từ tìm
+                kiếm để thu hẹp kết quả.
+              </p>
+            )}
+            <ul className="plain results">
+              {results.data.products.slice(0, SHOWN).map(p => (
+                <li key={p.asin}>
+                  <GroupBadge group={p.group} />{' '}
+                  <Link to={`/products/${encodeURIComponent(p.asin)}`}>{p.title || p.asin}</Link>{' '}
+                  <span className="asin">{p.asin}</span>
+                  {productDetails(p) && <span className="details" title={DETAILS_TITLE}> · {productDetails(p)}</span>}
+                  <CategoryLine path={p.category} as="span" prefix=" · " />
+                </li>
+              ))}
+            </ul>
+          </>
         )
       )}
       {!q && (

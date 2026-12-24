@@ -20,6 +20,7 @@ const ServedContext = createContext(null)
 
 export function ServedProvider({ children }) {
   const [state, setState] = useState({ loading: true, health: null, models: [], error: null })
+  const [attempt, setAttempt] = useState(0)
   const load = useCallback(() => {
     setState(s => ({ ...s, loading: true, error: null }))
     Promise.all([api.health(), api.models()]).then(
@@ -27,8 +28,10 @@ export function ServedProvider({ children }) {
       error => setState({ loading: false, health: null, models: [], error }),
     )
   }, [])
-  useEffect(load, [load])
-  return <ServedContext.Provider value={{ ...state, reload: load }}>{children}</ServedContext.Provider>
+  useEffect(load, [load, attempt])
+  /** Asks for everything again: the model list here, and through `attempt` what the page loaded (useAsync). */
+  const reload = useCallback(() => setAttempt(n => n + 1), [])
+  return <ServedContext.Provider value={{ ...state, attempt, reload }}>{children}</ServedContext.Provider>
 }
 
 export function useServed() {

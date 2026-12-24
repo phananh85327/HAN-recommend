@@ -29,7 +29,7 @@ export function productDetails(p) {
 }
 
 export const DETAILS_TITLE =
-  'Điểm đánh giá trung bình trên Amazon (dữ liệu năm 2006) và số người dùng trong dữ liệu đã nhận xét sản phẩm'
+  'Điểm đánh giá trung bình trên Amazon (dữ liệu năm 2006) và số người dùng trong dữ liệu đã nhận xét tích cực sản phẩm'
 
 export const CATEGORY_SEPARATOR = ' › '
 

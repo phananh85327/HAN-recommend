@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api.js'
 import DemoList from '../components/DemoList.jsx'
@@ -21,7 +21,8 @@ export default function UsersPage() {
   const max = whole(params.get('max'), 20)
   const seed = whole(params.get('seed'), 0)
   const [lookup, setLookup] = useState('')
-  const [range, setRange] = useState({ min, max })
+  const [range, setRange] = useState({ min, max }) // what the two fields hold, as typed
+  useEffect(() => setRange({ min, max }), [min, max])
   const sample = useAsync(() => api.sampleUsers({ min, max, limit: SAMPLE_SIZE, seed }), [min, max, seed])
 
   function open(e) {
@@ -31,7 +32,7 @@ export default function UsersPage() {
 
   function applyRange(e) {
     e.preventDefault()
-    setParams({ min: String(range.min), max: String(range.max), seed: '0' })
+    setParams({ min: String(whole(range.min, 0)), max: String(whole(range.max, 0)), seed: '0' })
   }
 
   return (
@@ -52,11 +53,11 @@ export default function UsersPage() {
       <form className="row" onSubmit={applyRange}>
         <label>
           Đã nhận xét ít nhất
-          <input type="number" min="0" value={range.min} onChange={e => setRange({ ...range, min: whole(e.target.value, 0) })} />
+          <input type="number" min="0" required value={range.min} onChange={e => setRange({ ...range, min: e.target.value })} />
         </label>
         <label>
           và nhiều nhất
-          <input type="number" min="0" value={range.max} onChange={e => setRange({ ...range, max: whole(e.target.value, 0) })} />
+          <input type="number" min="0" required value={range.max} onChange={e => setRange({ ...range, max: e.target.value })} />
         </label>
         <button type="submit">Hiện</button>
         <button type="button" onClick={() => setParams({ min: String(min), max: String(max), seed: String(seed + 1) })}>
@@ -66,7 +67,9 @@ export default function UsersPage() {
       <p className="hint">Người dùng đã nhận xét khoảng 6–20 sản phẩm cho các danh sách dễ đánh giá nhất.</p>
       {sample.loading && <Loading />}
       {sample.error && <ErrorBox error={sample.error} />}
-      {sample.data && (
+      {sample.data && (sample.data.users.length === 0 ? (
+        <p className="muted">Không có người dùng nào đã nhận xét từ {min} đến {max} sản phẩm.</p>
+      ) : (
         <>
           <p className="muted">
             {count(sample.data.matching)} người dùng đã nhận xét từ {min} đến {max} sản phẩm.
@@ -85,7 +88,7 @@ export default function UsersPage() {
             </tbody>
           </table>
         </>
-      )}
+      ))}
     </div>
   )
 }

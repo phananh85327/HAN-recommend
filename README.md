@@ -51,27 +51,28 @@ one address. If the API runs on another port, copy `.env.example` to `.env.local
 | Start (`/`, Trang chủ) | The landing page: what the app does and serves, a way in for a customer ID or a product search, five featured products with their covers, and six customers, all chosen so the lists are easy to judge |
 | Customers (`/users`, Người dùng) | Look up a customer ID or user index, or draw a random sample by number of reviewed products |
 | Customer (`/users/<customer id>`) | What the customer reviewed, then each model's list side by side |
-| Products (`/products`, Sản phẩm) | Search by title or ASIN (every word must appear) |
+| Products (`/products`, Sản phẩm) | Search by title or ASIN (every word must appear), the first 50 matches |
 | Product (`/products/<ASIN>`) | The product with all its Amazon category paths, then each model's most similar products |
-| Models (`/models`, Mô hình) | The served results, with test Hit@10, NDCG@10 and validation BPR |
+| Models (`/models`, Mô hình) | The served results, with sampled test Hit@10 and NDCG@10 (against 99 negatives) and validation BPR |
 
 On the customer and product pages:
 - **Models** (Mô hình): the 6-path sets plus GAT (the default), the 4-path sets plus GAT, every
   served model, or a choice of your own. With `npm run dev_lite`, all of these come without GAT.
 - **List length** (Độ dài danh sách): top 5, 10 or 20.
 - **Include products they already reviewed** (Gồm cả các sản phẩm người dùng đã nhận xét, customer
-  page): by default every product the customer reviewed is left out, held-out test purchases
+  page): by default every product the customer reviewed is left out, held-out test products
   included, so the lists show what each model would recommend next. Ticked, the customer's own
   products are marked "đã nhận xét" (reviewed): a model that knows the customer ranks several of
   them near the top.
 - **"có trong N danh sách"** (in N lists) marks a product that N of the lists on the page contain.
 - **Each product** shows its group, ASIN, Amazon's average rating, how many customers in the data
-  reviewed it, and its Amazon category path: in lists the first path, shortened to its last three
+  reviewed it ("reviewed" always means a positive review, 4 stars or more: the data keeps no
+  others), and its Amazon category path: in lists the first path, shortened to its last three
   levels (`… › Computers & Internet › Programming › C & C++`, the full path on hover). The product
   page adds its sales rank (lower sells better) and every category path in full, the first 10 and
-  then a "Hiện cả N chuỗi" (show all N) button. All of it comes from the 2006 data. Rating,
-  reviewers and sales rank need the API of HAN-improve commit `49d41e7` or later, and the categories
-  a later one with the category files; with an older API they are left out.
+  then a "Hiện cả N chuỗi danh mục" (show all N) button. All of it comes from the 2006 data.
+  Rating, reviewers and sales rank need the API of HAN-improve commit `49d41e7` or later, and the
+  categories a later one with the category files; with an older API they are left out.
 
 The covers on the landing page come from [Open Library](https://openlibrary.org) (the books, by
 cover id; a book's ASIN in this data is usually its ISBN-10) and the
